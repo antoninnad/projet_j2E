@@ -238,9 +238,10 @@ describe("FileWorkspace", () => {
 
     await user.click(await screen.findByRole("button", { name: "Ouvrir le dossier Finance" }))
     const importButton = await screen.findByRole("button", { name: "Importer un fichier" })
-    await user.upload(screen.getByLabelText("Choisir un fichier"), file)
+    fireEvent.change(screen.getByLabelText("Choisir un fichier"), { target: { files: [file] } })
     expect(await screen.findByRole("progressbar", { name: "Progression de l'import" })).toHaveValue(50)
-    expect(importButton).toBeDisabled()
+    expect(importButton).toHaveAttribute("aria-disabled", "true")
+    expect(importButton).toHaveFocus()
     await act(async () => complete(Response.json(report, { status: 201 })))
     expect(await screen.findByRole("button", { name: "Ouvrir le fichier budget.pdf" })).toBeInTheDocument()
 
@@ -278,6 +279,7 @@ describe("FileWorkspace", () => {
     const draftInput = { name: "Brouillon de note.txt" }
     await user.click(await screen.findByRole("button", noteButton))
     await user.click(await screen.findByRole("button", { name: "Modifier le texte" }))
+    expect(screen.getByRole("textbox", draftInput)).toHaveFocus()
     fireEvent.change(screen.getByRole("textbox", draftInput), { target: { value: "Mon brouillon" } })
     await user.click(screen.getByRole("button", { name: "Ouvrir le fichier budget.pdf" }))
     await user.click(screen.getByRole("button", noteButton))

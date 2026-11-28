@@ -117,6 +117,26 @@ describe("WorkspaceShell", () => {
     })
   })
 
+  it("déplace le focus entre les onglets au clavier puis ouvre le panneau demandé", async () => {
+    const user = userEvent.setup()
+    render(<WorkspaceShell embedded />)
+
+    const documents = screen.getByRole("tab", { name: "Documents" })
+    const chat = screen.getByRole("tab", { name: "Chat privé" })
+    documents.focus()
+    await user.keyboard("{ArrowDown}{ArrowDown}")
+    expect(chat).toHaveFocus()
+    expect(documents).toHaveAttribute("aria-selected", "true")
+    await user.keyboard("{Enter}")
+    expect(screen.getByRole("tabpanel", { name: "Chat privé" })).toBeInTheDocument()
+    expect(await screen.findByText("Aucune conversation pour le moment.")).toBeInTheDocument()
+
+    await user.keyboard("{Home}")
+    expect(documents).toHaveFocus()
+    await user.keyboard("{End}")
+    expect(screen.getByRole("tab", { name: "Activité" })).toHaveFocus()
+  })
+
   it("permet d'approuver une inscription dans l'aperçu Vite sans backend", async () => {
     const user = userEvent.setup()
     render(<App />)

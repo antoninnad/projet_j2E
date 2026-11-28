@@ -113,6 +113,7 @@ export function WorkspaceShell({
         <WorkspaceBody
           flush={activeTab === "files"}
           role="tabpanel"
+          tabIndex={0}
           id={`panel-${activeTab}`}
           aria-labelledby={`tab-${activeTab}`}
         >

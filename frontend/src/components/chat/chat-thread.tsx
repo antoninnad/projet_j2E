@@ -26,10 +26,16 @@ export function ChatThread({ client, chat, conversation }: { client: Api; chat: 
   const [atEnd, setAtEnd] = useState(true)
   const [visible, setVisible] = useState(() => document.visibilityState === "visible")
   const [readError, setReadError] = useState<string>()
+  const heading = useRef<HTMLHeadingElement>(null)
   const scroll = useRef<HTMLDivElement>(null)
+  const composer = useRef<HTMLTextAreaElement>(null)
   const previousHeight = useRef<number>(undefined)
   const readThrough = useRef(0)
   const last = messages.at(-1)
+
+  useLayoutEffect(() => {
+    heading.current?.focus()
+  }, [])
 
   useEffect(() => {
     const update = () => setVisible(document.visibilityState === "visible")
@@ -68,14 +74,17 @@ export function ChatThread({ client, chat, conversation }: { client: Api; chat: 
   return (
     <Card className="min-w-0 gap-0 overflow-hidden py-0">
       <CardHeader className="border-b py-4">
-        <CardTitle><h2>{chatName(peer)}</h2></CardTitle>
+        <CardTitle><h2 ref={heading} tabIndex={-1} className="wrap-anywhere">{chatName(peer)}</h2></CardTitle>
         {!canSend && <p className="text-sm text-muted-foreground">Conversation en lecture seule.</p>}
       </CardHeader>
       <CardContent className="space-y-3 p-4">
         {historyError && (
           <Alert variant="destructive" className="flex flex-wrap items-center justify-between gap-2">
             <AlertDescription>{historyError}</AlertDescription>
-            <Button type="button" size="sm" variant="outline" onClick={resync}>Recharger l’historique</Button>
+            <Button type="button" size="sm" variant="outline" onClick={() => {
+              scroll.current?.focus({ preventScroll: true })
+              resync()
+            }}>Recharger l’historique</Button>
           </Alert>
         )}
         {readError && (
@@ -86,8 +95,9 @@ export function ChatThread({ client, chat, conversation }: { client: Api; chat: 
         )}
         <div
           ref={scroll}
-          className="h-[clamp(18rem,50dvh,36rem)] space-y-3 overflow-y-auto overscroll-contain px-1"
+          className="h-[clamp(10rem,42svh,36rem)] space-y-3 overflow-y-auto px-1 focus-visible:outline-primary lg:overscroll-contain"
           tabIndex={0}
+          role="region"
           aria-label="Historique des messages"
           onScroll={event => {
             const { scrollHeight, scrollTop, clientHeight } = event.currentTarget
@@ -96,19 +106,28 @@ export function ChatThread({ client, chat, conversation }: { client: Api; chat: 
         >
           {history.hasOlder && (
             <div className="space-y-2 text-center">
-              <Button type="button" size="sm" variant="outline" disabled={history.loadingOlder}
-                onClick={() => void history.loadOlder(() => { previousHeight.current = scroll.current?.scrollHeight })}
+              <Button type="button" size="sm" variant="outline" aria-disabled={history.loadingOlder}
+                onClick={() => void history.loadOlder(() => {
+                  if (!scroll.current) return
+                  previousHeight.current = scroll.current.scrollHeight
+                })}
               >
                 {history.loadingOlder ? "Chargement…" : "Messages précédents"}
               </Button>
               {history.olderError && <p role="alert" className="text-sm text-destructive">{history.olderError}</p>}
             </div>
           )}
-          {loading && !messages.length && (
+          {loading && (
             <div role="status" className="space-y-3">
-              <span className="sr-only">Chargement des messages…</span>
-              <Skeleton className="h-12 w-2/3" />
-              <Skeleton className="ml-auto h-12 w-1/2" />
+              <p className="text-sm text-muted-foreground">
+                {messages.length ? "Actualisation des messages…" : "Chargement des messages…"}
+              </p>
+              {!messages.length && (
+                <>
+                  <Skeleton className="h-12 w-2/3" />
+                  <Skeleton className="ml-auto h-12 w-1/2" />
+                </>
+              )}
             </div>
           )}
           {!loading && !historyError && !messages.length && !outgoing.length && (
@@ -134,7 +153,7 @@ export function ChatThread({ client, chat, conversation }: { client: Api; chat: 
                     {canSend && <Button type="button" size="sm" variant="outline" onClick={() => chat.retry(id, message)}>Réessayer l’envoi</Button>}
                     <Button type="button" size="sm" variant="ghost" onClick={() => chat.discard(id, message.clientMessageId)}>Retirer</Button>
                   </div>
-                ) : <p className="text-right text-xs text-muted-foreground">Envoi…</p>}
+                ) : <p role="status" className="text-right text-xs text-muted-foreground">Envoi…</p>}
               </li>
             ))}
           </ol>
@@ -145,13 +164,30 @@ export function ChatThread({ client, chat, conversation }: { client: Api; chat: 
             if (!draft.trim()) return
             chat.send(id, draft.trim())
             setDraft("")
+            composer.current?.focus({ preventScroll: true })
           }}>
             <div className="min-w-0 flex-1">
-              <Label htmlFor="chat-message" className="sr-only">Ton message</Label>
-              <Textarea id="chat-message" value={draft} onChange={event => setDraft(event.target.value)}
-                placeholder="Écrire un message" maxLength={4000} rows={2} className="max-h-36 resize-none" />
+              <Label htmlFor="chat-message" className="sr-only">Votre message</Label>
+              <Textarea
+                ref={composer}
+                id="chat-message"
+                value={draft}
+                onChange={event => setDraft(event.target.value)}
+                onKeyDown={event => {
+                  if (event.key !== "Enter" || !(event.ctrlKey || event.metaKey) || event.nativeEvent.isComposing) return
+                  event.preventDefault()
+                  event.currentTarget.form?.requestSubmit()
+                }}
+                aria-keyshortcuts="Control+Enter Meta+Enter"
+                placeholder="Écrire un message"
+                maxLength={4000}
+                rows={2}
+                className="max-h-36 resize-none"
+              />
             </div>
-            <Button type="submit" disabled={!draft.trim()}><Send aria-hidden="true" /> Envoyer</Button>
+            <Button type="submit" disabled={!draft.trim()} className="min-h-11">
+              <Send aria-hidden="true" /> Envoyer
+            </Button>
           </form>
         )}
       </CardContent>

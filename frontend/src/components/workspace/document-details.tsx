@@ -61,7 +61,8 @@ export function DocumentDetails({ node, client, editing, favoriteBusy, onToggleF
             aria-label={favoriteLabel}
             aria-pressed={node.favorite}
             title={favoriteLabel}
-            disabled={favoriteBusy}
+            aria-disabled={favoriteBusy}
+            className="aria-disabled:opacity-50"
             onClick={onToggleFavorite}
           >
             <Star aria-hidden="true" className={cn(node.favorite && "fill-warning text-warning")} />

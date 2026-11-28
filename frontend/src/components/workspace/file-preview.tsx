@@ -30,7 +30,7 @@ export type FileEditing = {
   onReload: () => void
 }
 
-const textClass = "max-h-96 overflow-auto rounded-md border bg-muted/40 p-3 text-sm break-words whitespace-pre-wrap"
+const textClass = "max-h-96 overflow-auto rounded-md border bg-muted/40 p-3 text-sm wrap-anywhere whitespace-pre-wrap focus-visible:outline-primary"
 
 export function FilePreview({
   file,
@@ -48,6 +48,8 @@ export function FilePreview({
   const [replacement, setReplacement] = useState<File>()
   const pending = useRef(false)
   const input = useRef<HTMLInputElement>(null)
+  const heading = useRef<HTMLHeadingElement>(null)
+  const focusDraft = useRef(false)
 
   const draft = editing?.draft
   const text = preview?.type === "text" ? preview : undefined
@@ -136,13 +138,18 @@ export function FilePreview({
     <Card className="py-4">
       <CardHeader>
         <Cluster justify="between">
-          <CardTitle className="text-sm"><h3>Aperçu du fichier</h3></CardTitle>
+          <CardTitle className="text-sm">
+            <h3 ref={heading} tabIndex={-1}>Aperçu du fichier</h3>
+          </CardTitle>
           <Cluster gap="xs">
             {editing && text && !draft && (
               <Button
                 type="button"
                 size="sm"
-                onClick={() => editing.onDraftChange({ text: text.text, version: text.version })}
+                onClick={() => {
+                  focusDraft.current = true
+                  editing.onDraftChange({ text: text.text, version: text.version })
+                }}
               >
                 Modifier le texte
               </Button>
@@ -182,6 +189,11 @@ export function FilePreview({
         {editing && draft && (
           <>
             <Textarea
+              ref={element => {
+                if (!element || !focusDraft.current) return
+                focusDraft.current = false
+                element.focus()
+              }}
               aria-label={`Brouillon de ${file.name}`}
               value={draft.text}
               readOnly={busy}
@@ -200,7 +212,7 @@ export function FilePreview({
                 <p role="status" className="text-sm">
                   Votre brouillon est conservé. Comparez-le avec la dernière version du serveur.
                 </p>
-                <pre aria-label="Dernière version du serveur" className={textClass}>
+                <pre tabIndex={0} aria-label="Dernière version du serveur" className={textClass}>
                   {text.text || "Le fichier est vide."}
                 </pre>
                 <Button
@@ -208,6 +220,7 @@ export function FilePreview({
                   size="sm"
                   variant="outline"
                   onClick={() => {
+                    focusDraft.current = true
                     setWriteError(undefined)
                     editing.onDraftChange({ ...draft, version: text.version })
                   }}
@@ -220,10 +233,11 @@ export function FilePreview({
               <p className="text-sm">La version actuelle ne peut pas être éditée en texte.</p>
             )}
             <Cluster gap="xs">
-              <Button type="button" size="sm" disabled={busy || !canSave} onClick={save}>
+              <Button type="button" size="sm" disabled={!canSave} aria-disabled={busy || !canSave} onClick={save}>
                 {busy ? "Enregistrement…" : "Enregistrer"}
               </Button>
               <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => {
+                heading.current?.focus({ preventScroll: true })
                 setWriteError(undefined)
                 editing.onDraftChange(undefined)
               }}>
@@ -234,13 +248,14 @@ export function FilePreview({
         )}
         {!preview ? (
           <>
-            <p role="status" className="sr-only">Chargement de l'aperçu…</p>
+            <p role="status" className="text-sm text-muted-foreground">Chargement de l'aperçu…</p>
             <Skeleton className="h-24 w-full" />
           </>
         ) : preview.type === "error" ? (
           <div className="space-y-2">
             <Alert variant="destructive"><AlertDescription>{preview.message}</AlertDescription></Alert>
             <Button variant="outline" size="sm" type="button" onClick={() => {
+              heading.current?.focus({ preventScroll: true })
               setPreview(undefined)
               setAttempt(current => current + 1)
             }}>
@@ -248,7 +263,7 @@ export function FilePreview({
             </Button>
           </div>
         ) : draft ? null : preview.type === "text" ? (
-          <pre className={textClass}>{preview.text || "Le fichier est vide."}</pre>
+          <pre tabIndex={0} aria-label="Contenu du fichier" className={textClass}>{preview.text || "Le fichier est vide."}</pre>
         ) : preview.type === "image" ? (
           <img
             src={preview.url}

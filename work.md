@@ -172,7 +172,7 @@ Une dépendance désigne un prérequis pour terminer et intégrer la tâche. L�
 | T36 | Activité backend | Étendre Log et journaliser auteurs/dates/opérations ; filtrer la consultation par droits | B2 | P1 | Terminé | T23, T27 | Historique exploitable sans secrets ni messages privés |
 | T37 | Activité frontend | Afficher opérations récentes et auteurs des modifications | F1 | P1 | Terminé | T28, T36 | Activité réelle visible selon les accès |
 | T38 | Qualité écrans F1 | Traiter chargements, erreurs, états vides, mobile, clavier et libellés français | F1 | P1 | Terminé | T17, T28, T30, T37 | Parcours comptes/administration/profils accessibles |
-| T39 | Qualité écrans F2 | Traiter les mêmes états pour explorateur, éditeur, upload et chat | F2 | P1 | Partiel | T26, T32, T35 | Parcours documents/chat accessibles |
+| T39 | Qualité écrans F2 | Traiter les mêmes états pour explorateur, éditeur, upload et chat | F2 | P1 | Terminé | T26, T32, T35 | Parcours documents/chat accessibles |
 | T40 | Tests comptes et permissions | Tester DTO, doublons, concordance/hash des mots de passe dans le service, findByEmail/findUser, PublicUser en session, routes MVC, CSRF, déconnexion, comptes inactifs, isolation, rôles et matrice | B1 | P0 | Terminé | T11, T12, T13, T16 | Parcours du cours et refus d’accès démontrés par tests automatisés |
 | T41 | Tests documents et chat | Tester uploads, cycles, sous-arbres, versions, persistance et accès aux conversations | B2 | P0 | Terminé | T23, T34, T36 | Règles métier et isolation REST/WebSocket vérifiées |
 | T42 | Tests frontend F1 | Automatiser pages/fragments Thymeleaf, inscription/approbation/connexion par email, dashboard connecté aux ressources autorisées, déconnexion, profil, partage et expiration de session | F1 | P1 | À faire | T38, T40 | Parcours MVC/React F1 vérifiés et contrôle mobile réalisé |
@@ -204,6 +204,8 @@ T35 relie l'annuaire et l'onglet Chat privé aux API T33 et à la WebSocket T34.
 T37 branche l'onglet Activité (`?tab=activity`) sur `GET /api/activity` et l'historique d'un élément dans `DocumentDetails` sur `GET /api/nodes/{nodeId}/activity` (T36). Les opérations sur les documents, les permissions et l'administration affichent leur auteur (ou « Administrateur de plateforme »), le libellé français, l'élément ou membre visé, les détails de changement et la date, avec pagination `{ items, page }` et filtrage par catégorie.
 
 T38 harmonise la qualité et la nouvelle charte graphique (**Ardoise & Cobalt** et barre latérale claire **Capitalio**) sur l'ensemble des écrans F1 (comptes Thymeleaf, administration, création d'entreprise, profils/annuaire, partage et activité) : indicateurs de chargement annoncés (`role="status"`), états vides structurés, alertes d'erreur avec reprise (`Réessayer`), attributs `aria-invalid`, navigation clavier et adaptation mobile.
+
+T39 améliore les chargements et la reprise après erreur dans Documents et Chat. Le focus suit l'ouverture d'un document ou d'une conversation et reste accessible pendant l'import et l'édition. Sur mobile, les panneaux de Documents s'empilent et le chat présente la conversation avec un retour à la liste. Vérifié dans Chrome avec Spring Boot et H2, au clavier sur ordinateur et à 320 et 390 px. Les tests frontend couvrent aussi les états vides, l'import, le conflit d'édition et le chat.
 
 ### Avancement MVC des comptes
 
