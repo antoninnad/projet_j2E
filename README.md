@@ -22,6 +22,11 @@ Lancer le backend depuis la racine du projet :
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=h2
 ```
 
+Au premier démarrage en profil `h2`, deux entreprises de démonstration sont chargées (Atelier Nova et
+Horizon Logistique, mot de passe commun `Demo2026!`, par exemple `camille.laurent@nova.example`).
+Comptes, scénario de démonstration, sauvegarde et restauration (`scripts/sauvegarde.sh`, `scripts/restauration.sh`) :
+[docs/T46_DONNEES_ET_SAUVEGARDE.md](docs/T46_DONNEES_ET_SAUVEGARDE.md). Désactiver la démo avec `APP_DEMO_ENABLED=false`.
+
 Profil PostgreSQL local :
 
 ```bash

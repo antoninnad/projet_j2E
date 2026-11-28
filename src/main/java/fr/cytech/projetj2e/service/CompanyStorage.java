@@ -94,6 +94,20 @@ public class CompanyStorage {
     }
 
     /**
+     * Réécrit le contenu d'un fichier existant à son chemin enregistré (T46 : réparation des contenus de démo).
+     * N'est jamais utilisé pour une écriture utilisateur, qui passe par store().
+     */
+    public void writeExisting(File file, byte[] content) {
+        Path target = resolve(file);
+        try {
+            Files.createDirectories(target.getParent());
+            Files.write(target, content);
+        } catch (IOException exception) {
+            throw new StorageException("Le contenu n'a pas pu être restauré.", exception);
+        }
+    }
+
+    /**
      * Supprime des contenus du disque une fois la transaction validée (T20, T23).
      * La base reste la référence : si la transaction est annulée, rien n'est supprimé ;
      * hors transaction, la suppression est immédiate. Un échec disque est journalisé
