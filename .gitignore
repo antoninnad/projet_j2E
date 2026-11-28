@@ -33,6 +33,7 @@ target/
 frontend/node_modules/
 frontend/coverage/
 frontend/dist/
+frontend/test-results/
 
 # Contenus des fichiers importés (stockage local privé)
 /storage/

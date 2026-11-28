@@ -92,7 +92,7 @@ export type NodeSearchQuery = { q: string; kind?: DocumentNode["kind"]; departme
 export type NodeSearchResult = { node: DocumentNode; location: string }
 export type Favorite = NodeSearchResult & { addedAt: string }
 
-export type SharingPerson = Pick<User, "id" | "username" | "firstName" | "lastName" | "email">
+export type SharingPerson = Pick<User, "id" | "username" | "firstName" | "lastName"> & Partial<Pick<User, "email">>
 export type NodeSharingInfo = {
   nodeId: string
   nodeName: string
@@ -104,6 +104,7 @@ export type NodeSharingInfo = {
   isCompanyAdmin: boolean
   canManageSharing: boolean
   contributors: SharingPerson[]
+  eligibleContributors?: SharingPerson[]
 }
 export type Profile = { id: number; bio: string; profilePictureUrl: string | null }
 export type UpdateProfileRequest = Partial<Omit<Profile, "id">>

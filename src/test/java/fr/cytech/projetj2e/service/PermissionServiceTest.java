@@ -49,6 +49,11 @@ class PermissionServiceTest {
                 .thenReturn(Optional.of(new Membership(member, department, 2)));
         assertTrue(permissions.permissions(member, node).view());
         assertFalse(permissions.permissions(member, node).modify());
+        assertFalse(permissions.permissions(member, node).manage());
+
+        when(memberships.findByUserAndDepartment(member, department))
+                .thenReturn(Optional.of(new Membership(member, department, 3)));
+        assertTrue(permissions.permissions(member, node).manage());
 
         when(memberships.findByUserAndDepartment(contributor, department))
                 .thenReturn(Optional.of(new Membership(contributor, department, 2)));
@@ -75,7 +80,7 @@ class PermissionServiceTest {
         CompanyIsolationService isolation = mock(CompanyIsolationService.class);
         PermissionService permissions = new PermissionService(memberships, isolation);
         when(memberships.findByUserAndDepartment(owner, department))
-                .thenReturn(Optional.of(new Membership(owner, department, 3)));
+                .thenReturn(Optional.of(new Membership(owner, department, 2)));
 
         assertTrue(permissions.permissions(owner, node).manage());
         assertTrue(permissions.permissions(admin, node).manage());

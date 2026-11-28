@@ -176,7 +176,7 @@ Une dépendance désigne un prérequis pour terminer et intégrer la tâche. L�
 | T40 | Tests comptes et permissions | Tester DTO, doublons, concordance/hash des mots de passe dans le service, findByEmail/findUser, PublicUser en session, routes MVC, CSRF, déconnexion, comptes inactifs, isolation, rôles et matrice | B1 | P0 | Terminé | T11, T12, T13, T16 | Parcours du cours et refus d’accès démontrés par tests automatisés |
 | T41 | Tests documents et chat | Tester uploads, cycles, sous-arbres, versions, persistance et accès aux conversations | B2 | P0 | Terminé | T23, T34, T36 | Règles métier et isolation REST/WebSocket vérifiées |
 | T42 | Tests frontend F1 | Automatiser pages/fragments Thymeleaf, inscription/approbation/connexion par email, dashboard connecté aux ressources autorisées, déconnexion, profil, partage et expiration de session | F1 | P1 | À faire | T38, T40 | Parcours MVC/React F1 vérifiés et contrôle mobile réalisé |
-| T43 | Tests frontend F2 | Automatiser import/édition/conflit, favoris et conversation entre deux comptes | F2 | P1 | À faire | T39, T41 | Parcours F2 vérifiés et contrôle mobile réalisé |
+| T43 | Tests frontend F2 | Automatiser import/édition/conflit, favoris et conversation entre deux comptes | F2 | P1 | Terminé | T39, T41 | Parcours F2 vérifiés et contrôle mobile réalisé |
 | T44 | Déploiement backend | Préparer Docker Compose, PostgreSQL, volumes, secrets, HTTPS et passage WebSocket | B1 | P1 | Terminé | T09, T40, T41 | Backend et stockage déployables avec données durables |
 | T45 | Déploiement frontend | Servir les assets React, l’API et le WebSocket en préservant le rendu Thymeleaf des routes /, /register, /login et /dashboard ; vérifier le point d’entrée commun | F1 | P1 | À faire | T10, T42, T43, T44 | Application MVC/React utilisable sur l’URL de démo |
 | T46 | Données et sauvegarde | Préparer deux entreprises, comptes et documents ; documenter et vérifier restauration base/fichiers | B2 | P1 | Terminé | T36, T44 | Démo reproductible et restauration contrôlée |
@@ -206,6 +206,10 @@ T37 branche l'onglet Activité (`?tab=activity`) sur `GET /api/activity` et l'hi
 T38 harmonise la qualité et la nouvelle charte graphique (**Ardoise & Cobalt** et barre latérale claire **Capitalio**) sur l'ensemble des écrans F1 (comptes Thymeleaf, administration, création d'entreprise, profils/annuaire, partage et activité) : indicateurs de chargement annoncés (`role="status"`), états vides structurés, alertes d'erreur avec reprise (`Réessayer`), attributs `aria-invalid`, navigation clavier et adaptation mobile.
 
 T39 améliore les chargements et la reprise après erreur dans Documents et Chat. Le focus suit l'ouverture d'un document ou d'une conversation et reste accessible pendant l'import et l'édition. Sur mobile, les panneaux de Documents s'empilent et le chat présente la conversation avec un retour à la liste. Vérifié dans Chrome avec Spring Boot et H2, au clavier sur ordinateur et à 320 et 390 px. Les tests frontend couvrent aussi les états vides, l'import, le conflit d'édition et le chat.
+
+T43 automatise quatre parcours Playwright sur Spring Boot et H2 avec les données de T46. La suite vérifie l'import et les favoris après rechargement, le conflit HTTP 409 avec conservation du brouillon, les échanges entre deux comptes et le rattrapage WebSocket, puis le tactile et le focus à 320 et 390 px. Le test mobile couvre la correction du retour de focus après fermeture du menu. La CI frontend lance la suite après le build et conserve les traces et captures en cas d'échec.
+
+Le partage des fichiers est branché sur le dashboard. Le propriétaire au seuil, un membre au-dessus du seuil ou l'administrateur de l'entreprise peuvent accéder aux actions sur le seuil et les contributeurs. L'ajout propose les collègues actifs du département qui atteignent le seuil actuel du fichier. Un parcours Playwright vérifie les boutons et les mises à jour sous trois comptes.
 
 ### Avancement MVC des comptes
 

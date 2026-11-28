@@ -1,11 +1,18 @@
 package fr.cytech.projetj2e.service;
 
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.Collectors;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import fr.cytech.projetj2e.dto.NodeSharingResponse;
+import fr.cytech.projetj2e.dto.NodeSharingResponse.Person;
 import fr.cytech.projetj2e.exception.ForbiddenException;
 import fr.cytech.projetj2e.exception.ResourceNotFoundException;
 import fr.cytech.projetj2e.model.ActivityAction;
+import fr.cytech.projetj2e.model.Membership;
 import fr.cytech.projetj2e.model.Node;
 import fr.cytech.projetj2e.model.User;
 import fr.cytech.projetj2e.model.UserRole;
@@ -38,6 +45,29 @@ public class SharingService {
         this.activity = activity;
     }
 
+    @Transactional(readOnly = true)
+    public NodeSharingResponse getInfo(User actor, Long nodeId) {
+        Node node = isolation.requireNode(actor, nodeId);
+        var rights = permissions.permissions(actor, node);
+        if (!rights.view()) {
+            throw new ResourceNotFoundException("Élément introuvable.");
+        }
+
+        var byUsername = Comparator.comparing(Person::username, String.CASE_INSENSITIVE_ORDER);
+        var contributors = node.getContributors().stream().map(Person::from).sorted(byUsername).toList();
+        var excluded = contributors.stream().map(Person::id).collect(Collectors.toSet());
+        excluded.add(node.getOwner().getId());
+        List<Person> eligible = rights.manage() ? memberships.findByDepartment(node.getDepartment()).stream()
+                .filter(member -> member.getAccessLevel() >= node.getMinAccessLevel())
+                .map(Membership::getUser)
+                .filter(user -> user.isActive() && !excluded.contains(user.getId()))
+                .map(Person::from).sorted(byUsername).toList() : List.of();
+        int parentLevel = node.getParent() == null ? 0 : node.getParent().getMinAccessLevel();
+        return new NodeSharingResponse(node.getId().toString(), node.getName(), node.getDepartment().getName(),
+                Person.from(node.getOwner()), node.getMinAccessLevel(), parentLevel,
+                accessLevel(actor, node), isCompanyAdmin(actor), rights.manage(), contributors, eligible);
+    }
+
     public Node setThreshold(User actor, Long nodeId, int threshold) {
         Node node = isolation.requireNode(actor, nodeId);
         permissions.requireManage(actor, node);
@@ -45,10 +75,7 @@ public class SharingService {
             throw new IllegalArgumentException("Le seuil ne peut pas être négatif.");
         }
         if (!isCompanyAdmin(actor)) {
-            int actorLevel = memberships.findByUserAndDepartment(actor, node.getDepartment())
-                    .map(membership -> membership.getAccessLevel())
-                    .orElseThrow(() -> new ForbiddenException("Adhésion au département requise."));
-            if (threshold > actorLevel) {
+            if (threshold > accessLevel(actor, node)) {
                 throw new ForbiddenException(
                         "Vous ne pouvez pas définir un seuil supérieur à votre niveau d'accès.");
             }
@@ -68,10 +95,7 @@ public class SharingService {
         User contributor = users.findByIdAndCompany(requireId(contributorId), actor.getCompany())
                 .filter(User::isActive)
                 .orElseThrow(() -> new ResourceNotFoundException("Contributeur introuvable."));
-        int contributorLevel = memberships.findByUserAndDepartment(contributor, node.getDepartment())
-                .map(membership -> membership.getAccessLevel())
-                .orElse(-1);
-        if (contributorLevel < node.getMinAccessLevel()) {
+        if (accessLevel(contributor, node) < node.getMinAccessLevel()) {
             throw new ForbiddenException(
                     "Un contributeur doit atteindre le seuil d'accès du nœud.");
         }
@@ -94,6 +118,12 @@ public class SharingService {
 
     private static boolean isCompanyAdmin(User actor) {
         return actor != null && actor.getRole() == UserRole.COMPANY_ADMIN;
+    }
+
+    private int accessLevel(User user, Node node) {
+        return memberships.findByUserAndDepartment(user, node.getDepartment())
+                .map(Membership::getAccessLevel)
+                .orElse(-1);
     }
 
     private static Long requireId(Long id) {

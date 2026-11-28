@@ -1,8 +1,10 @@
-import { FileText, Folder, Star } from "lucide-react"
+import { useRef, useState } from "react"
+import { FileText, Folder, Shield, Star, UserPlus } from "lucide-react"
 import { NodeActivitySection } from "@/components/activity/activity-feed-panel"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Cluster, IconTile, Stack } from "@/components/ui/layout"
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table"
 import type { Api } from "@/lib/api"
@@ -10,6 +12,7 @@ import { cn, formatFileSize } from "@/lib/utils"
 import type { DocumentNode, NodePermissions } from "@/types/api"
 import { FilePreview, type FileEditing } from "./file-preview"
 import type { NodeAction } from "./node-action-dialog"
+import { SharingPanel, type SharingAction } from "./sharing-panel"
 
 const ACTIONS: Record<keyof NodePermissions, string> = {
   view: "Consulter",
@@ -19,18 +22,34 @@ const ACTIONS: Record<keyof NodePermissions, string> = {
   createChild: "Créer dans ce dossier",
 }
 
-export function DocumentDetails({ node, client, editing, favoriteBusy, onToggleFavorite, onNodeAction }: {
+const SHARING_LABELS = {
+  contributor: "Ajouter un contributeur",
+  threshold: "Modifier le niveau d'accès",
+}
+
+export function DocumentDetails({ node, client, editing, favoriteBusy, onToggleFavorite, onNodeAction, onSharingChanged }: {
   node: DocumentNode
   client: Api
   editing: FileEditing
   favoriteBusy: boolean
   onToggleFavorite: () => void
   onNodeAction: (kind: NodeAction["kind"]) => void
+  onSharingChanged?: () => void
 }) {
+  const [sharing, setSharing] = useState<{ id: number; action: SharingAction }>()
+  const trigger = useRef<HTMLButtonElement>(null)
+  const heading = useRef<HTMLHeadingElement>(null)
   const { owner, permissions } = node
   const file = node.kind === "file"
   const Icon = file ? FileText : Folder
   const favoriteLabel = node.favorite ? "Retirer des favoris" : "Ajouter aux favoris"
+  const sharingAction = sharing?.id === node.id ? sharing.action : undefined
+
+  function openSharing(action: SharingAction, button: HTMLButtonElement) {
+    trigger.current = button
+    setSharing({ id: node.id, action })
+  }
+
   const metadata = [
     ["Département", node.departmentName],
     ["Propriétaire", [owner.firstName, owner.lastName].filter(Boolean).join(" ")],
@@ -40,6 +59,7 @@ export function DocumentDetails({ node, client, editing, favoriteBusy, onToggleF
     ],
     ...(file
       ? [
+          ["Niveau d'accès minimum", String(node.minAccessLevel)],
           ["Type", node.contentType],
           ["Taille", formatFileSize(node.size)],
         ]
@@ -52,7 +72,7 @@ export function DocumentDetails({ node, client, editing, favoriteBusy, onToggleF
         <IconTile tone={file ? "file" : "folder"}>
           <Icon aria-hidden="true" />
         </IconTile>
-        <h2 className="min-w-0 flex-1 break-all text-lg font-semibold">{node.name}</h2>
+        <h2 ref={heading} tabIndex={-1} className="min-w-0 flex-1 break-all text-lg font-semibold">{node.name}</h2>
         {permissions.view && (
           <Button
             type="button"
@@ -110,6 +130,42 @@ export function DocumentDetails({ node, client, editing, favoriteBusy, onToggleF
             </>
           )}
         </Cluster>
+      )}
+
+      {file && permissions.manage && (
+        <Cluster gap="sm">
+          <Button type="button" size="sm" variant="outline" onClick={event => openSharing("contributor", event.currentTarget)}>
+            <UserPlus aria-hidden="true" /> {SHARING_LABELS.contributor}
+          </Button>
+          <Button type="button" size="sm" variant="outline" onClick={event => openSharing("threshold", event.currentTarget)}>
+            <Shield aria-hidden="true" /> {SHARING_LABELS.threshold}
+          </Button>
+        </Cluster>
+      )}
+
+      {sharingAction && (
+        <Dialog open onOpenChange={open => { if (!open) setSharing(undefined) }}>
+          <DialogContent
+            className="max-h-[calc(100dvh-2rem)] overflow-y-auto"
+            onCloseAutoFocus={event => {
+              event.preventDefault()
+              const target = trigger.current?.isConnected ? trigger.current : heading.current
+              target?.focus({ preventScroll: true })
+            }}
+          >
+            <DialogHeader>
+              <DialogTitle>{SHARING_LABELS[sharingAction]}</DialogTitle>
+              <DialogDescription className="break-all">{node.name}</DialogDescription>
+            </DialogHeader>
+            <SharingPanel
+              nodeId={String(node.id)}
+              nodeName={node.name}
+              client={client}
+              action={sharingAction}
+              onChanged={onSharingChanged}
+            />
+          </DialogContent>
+        </Dialog>
       )}
 
       <Card className="py-4">

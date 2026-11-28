@@ -55,7 +55,7 @@ public class PermissionService {
         boolean view = levelReached;
         boolean modify = levelReached && (level > threshold || owner || contributor);
         boolean delete = levelReached && (owner || level > threshold);
-        boolean manage = levelReached && owner;
+        boolean manage = levelReached && (owner || level > threshold);
         boolean createChild = modify;
         return new NodePermissions(view, modify, delete, manage, createChild);
     }
