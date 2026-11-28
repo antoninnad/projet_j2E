@@ -1,3 +1,4 @@
+import type { KeyboardEvent } from "react"
 import {
   Activity,
   Building2,
@@ -88,6 +89,24 @@ export function AppSidebar({
     setOpenMobile(false)
   }
 
+  function focusTab(event: KeyboardEvent<HTMLDivElement>) {
+    const buttons = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
+    const index = buttons.findIndex(button => button === event.target)
+    if (index === -1) return
+
+    const last = buttons.length - 1
+    const targets: Record<string, number> = {
+      ArrowUp: index === 0 ? last : index - 1,
+      ArrowDown: index === last ? 0 : index + 1,
+      Home: 0,
+      End: last,
+    }
+    const next = buttons[targets[event.key]]
+    if (!next) return
+    event.preventDefault()
+    next.focus()
+  }
+
   return (
     <Sidebar>
       <SidebarHeader className="h-14 shrink-0 justify-center gap-0 py-0">
@@ -153,19 +172,25 @@ export function AppSidebar({
         <SidebarGroup>
           <SidebarGroupLabel>Espace de travail</SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu role="tablist" aria-label="Modules de l'espace de travail">
+            <SidebarMenu
+              role="tablist"
+              aria-label="Modules de l'espace de travail"
+              aria-orientation="vertical"
+              onKeyDown={focusTab}
+            >
               {tabs.map((tab) => {
                 const Icon = TAB_ICONS[tab.id]
                 const selected = activeTab === tab.id
                 const unread = tab.id === "chat" ? chatUnread : 0
                 return (
-                  <SidebarMenuItem key={tab.id}>
+                  <SidebarMenuItem key={tab.id} role="presentation">
                     <SidebarMenuButton
                       type="button"
                       role="tab"
                       id={`tab-${tab.id}`}
                       aria-selected={selected}
-                      aria-controls={`panel-${tab.id}`}
+                      aria-controls={selected ? `panel-${tab.id}` : undefined}
+                      tabIndex={selected ? 0 : -1}
                       aria-label={unread ? `${tab.label}, ${unread} non lus` : undefined}
                       isActive={selected}
                       tooltip={tab.label}

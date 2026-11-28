@@ -13,22 +13,30 @@ export function WorkspacePanels({ explorer, details }: { explorer: ReactNode; de
     return () => media.removeEventListener("change", update)
   }, [])
 
+  if (!desktop) {
+    return (
+      <div className="min-w-0 divide-y">
+        <div className="max-h-[72svh]">{explorer}</div>
+        {details}
+      </div>
+    )
+  }
+
   return (
     <ResizablePanelGroup
-      key={desktop ? "desktop" : "mobile"}
-      orientation={desktop ? "horizontal" : "vertical"}
+      orientation="horizontal"
       className="h-auto! min-h-0 flex-1"
     >
       <ResizablePanel
         id="explorer"
-        defaultSize={desktop ? "28%" : "58%"}
-        minSize={desktop ? "20%" : "35%"}
-        maxSize={desktop ? "45%" : "75%"}
+        defaultSize="28%"
+        minSize="20%"
+        maxSize="45%"
       >
         {explorer}
       </ResizablePanel>
       <ResizableHandle withHandle aria-label="Redimensionner les panneaux" />
-      <ResizablePanel id="editor" defaultSize={desktop ? "72%" : "42%"} minSize={desktop ? "45%" : "25%"}>
+      <ResizablePanel id="editor" defaultSize="72%" minSize="45%">
         {details}
       </ResizablePanel>
     </ResizablePanelGroup>

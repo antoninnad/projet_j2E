@@ -70,10 +70,14 @@ describe("ChatPanel", () => {
     render(<ChatFixture client={createApi({ fetcher })} peerId={2} />)
     act(() => ChatSocket.connections[0].receive({ type: "ready", userId: 1 }))
 
-    fireEvent.change(await screen.findByRole("textbox", { name: "Ton message" }), {
+    const composer = await screen.findByRole("textbox", { name: "Votre message" })
+    expect(screen.getByRole("heading", { name: "Bob Durand" })).toHaveFocus()
+    fireEvent.change(composer, {
       target: { value: "Bonjour Bob" },
     })
-    await user.click(screen.getByRole("button", { name: "Envoyer" }))
+    composer.focus()
+    await user.keyboard("{Control>}{Enter}{/Control}")
+    expect(composer).toHaveFocus()
     await user.click(await screen.findByRole("button", { name: "Réessayer l’envoi" }))
     await waitFor(() => expect(sent).toHaveLength(2))
     expect(sent[1]).toEqual(sent[0])

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import { useRef, type ReactNode } from "react"
 import {
   AlertCircle,
   ChevronLeft,
@@ -15,7 +15,6 @@ import { Empty, EmptyDescription, EmptyIcon } from "@/components/ui/empty"
 import { SearchInput } from "@/components/ui/input-group"
 import { Cluster, IconTile, Stack } from "@/components/ui/layout"
 import { Pagination } from "@/components/ui/pagination"
-import { ScrollArea } from "@/components/ui/scroll-area"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
 import type { PageMeta } from "@/types/api"
@@ -54,6 +53,7 @@ type Props<T extends Entry> = {
   onOpen: (entry: T) => void
   onBack?: () => void
   onRetry?: () => void
+  explorerRef?: React.Ref<HTMLElement>
 }
 
 export function FileExplorer<T extends Entry>({
@@ -72,7 +72,9 @@ export function FileExplorer<T extends Entry>({
   onOpen,
   onBack,
   onRetry,
+  explorerRef,
 }: Props<T>) {
+  const results = useRef<HTMLDivElement>(null)
   const empty = emptyMessage ?? (filters?.query
     ? "Essayez un autre nom de fichier."
     : filters?.favoritesOnly
@@ -86,7 +88,12 @@ export function FileExplorer<T extends Entry>({
   }
 
   return (
-    <section aria-label="Explorateur de fichiers" className="flex h-full min-w-0 flex-col bg-card">
+    <section
+      ref={explorerRef}
+      tabIndex={-1}
+      aria-label="Explorateur de fichiers"
+      className="flex h-full max-h-[72svh] min-w-0 flex-col bg-card focus-visible:outline-primary md:max-h-none"
+    >
       <Stack gap="sm" className="border-b p-4">
         <Cluster justify="between" wrap={false}>
           <Cluster gap="sm" wrap={false} className="min-w-0">
@@ -136,10 +143,16 @@ export function FileExplorer<T extends Entry>({
         <span>Type / taille</span>
       </Cluster>
 
-      <ScrollArea className="min-h-0 flex-1 p-2">
+      <div
+        ref={results}
+        tabIndex={0}
+        role="region"
+        aria-label="Liste des documents"
+        className="min-h-0 flex-1 overflow-y-auto p-2 focus-visible:outline-primary"
+      >
         {loading ? (
           <Stack gap="sm" className="p-2">
-            <p role="status" className="sr-only">
+            <p role="status" className="text-sm text-muted-foreground">
               Chargement des documents…
             </p>
             <Skeleton className="h-12 w-full" />
@@ -153,7 +166,7 @@ export function FileExplorer<T extends Entry>({
               <AlertDescription>{error}</AlertDescription>
             </Alert>
             {onRetry && (
-              <Button variant="outline" size="sm" onClick={onRetry}>
+              <Button variant="outline" size="sm" onClick={() => { results.current?.focus(); onRetry() }}>
                 Réessayer
               </Button>
             )}
@@ -227,7 +240,7 @@ export function FileExplorer<T extends Entry>({
             })}
           </Stack>
         )}
-      </ScrollArea>
+      </div>
 
       {pagination && (
         <Pagination

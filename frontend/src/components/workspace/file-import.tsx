@@ -15,6 +15,7 @@ type Props = {
 
 export function FileImport({ folderId, client, onImported }: Props) {
   const input = useRef<HTMLInputElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
   const upload = useRef<AbortController>(null)
   const [dragging, setDragging] = useState(false)
   const [fileName, setFileName] = useState<string>()
@@ -86,9 +87,18 @@ export function FileImport({ folderId, client, onImported }: Props) {
         onChange={(event) => {
           void importFile(event.currentTarget.files)
           event.currentTarget.value = ""
+          trigger.current?.focus({ preventScroll: true })
         }}
       />
-      <Button type="button" size="sm" variant="outline" disabled={!!fileName} onClick={() => input.current?.click()}>
+      <Button
+        ref={trigger}
+        type="button"
+        size="sm"
+        variant="outline"
+        aria-disabled={!!fileName}
+        className="aria-disabled:opacity-50"
+        onClick={() => { if (!upload.current) input.current?.click() }}
+      >
         <Upload aria-hidden="true" />
         Importer un fichier
       </Button>
@@ -100,7 +110,7 @@ export function FileImport({ folderId, client, onImported }: Props) {
           <Progress aria-label="Progression de l'import" value={progress} />
         </div>
       ) : (
-        <p className="text-xs text-muted-foreground">Ou glissez un fichier ici.</p>
+        <p className="hidden text-xs text-muted-foreground pointer-fine:block">Ou glissez un fichier ici.</p>
       )}
       {error && (
         <Alert variant="destructive">

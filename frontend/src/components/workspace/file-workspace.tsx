@@ -13,7 +13,6 @@ import { Button } from "@/components/ui/button"
 import { Empty, EmptyDescription, EmptyIcon } from "@/components/ui/empty"
 import { Cluster, Stack } from "@/components/ui/layout"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
-import { ScrollArea } from "@/components/ui/scroll-area"
 import { Skeleton } from "@/components/ui/skeleton"
 import { api, type Api } from "@/lib/api"
 import { ApiError } from "@/lib/api-client"
@@ -61,6 +60,8 @@ export function FileWorkspace({
   const [departmentRoots, setDepartmentRoots] = useState<DocumentNode[]>()
   const [favoriteBusy, setFavoriteBusy] = useState(false)
   const favoritePending = useRef(false)
+  const explorer = useRef<HTMLElement>(null)
+  const details = useRef<HTMLElement>(null)
 
   const folder = browse.path.at(-1)
   const search = browse.view.mode === "search" ? browse.view : undefined
@@ -77,6 +78,7 @@ export function FileWorkspace({
   const detailData = selection ? currentDetail?.data : currentFolder
 
   const openFolder = useCallback((path: NodeBreadcrumbItem[]) => {
+    explorer.current?.focus({ preventScroll: true })
     setBrowse({ path, page: 0, view: { mode: "browse" } })
     setQuery("")
     setSelection(null)
@@ -208,10 +210,14 @@ export function FileWorkspace({
   }
 
   function reloadFile() {
+    details.current?.focus({ preventScroll: true })
     setSelection(current => current ? { ...current } : null)
   }
 
   function fileSaved(updated: DocumentNode, savedDraft?: TextDraft) {
+    if (selection?.id === updated.id && details.current?.contains(document.activeElement)) {
+      details.current.focus({ preventScroll: true })
+    }
     if (savedDraft) setDraft(updated.id, undefined, savedDraft)
     setDetail(current => {
       if (!current?.data || current.data.node.id !== updated.id ||
@@ -260,6 +266,7 @@ export function FileWorkspace({
   function finishAction(updated?: DocumentNode) {
     setAction(undefined)
     if (action?.node.kind === "file") {
+      explorer.current?.focus({ preventScroll: true })
       if (action.kind === "delete") setDraft(action.node.id)
       setSelection(null)
       refreshListing()
@@ -287,7 +294,7 @@ export function FileWorkspace({
       tabIndex={embedded ? undefined : -1}
       className={cn(
         "flex w-full flex-1 flex-col overflow-hidden bg-card",
-        embedded ? "h-full min-h-[720px]" : "min-h-svh",
+        embedded ? "md:h-full md:min-h-[720px]" : "min-h-svh",
       )}
     >
       <Breadcrumb aria-label="Fil d'Ariane" className="shrink-0 border-b px-4 py-3 sm:px-5">
@@ -334,6 +341,7 @@ export function FileWorkspace({
       <WorkspacePanels
         explorer={
           <FileExplorer
+            explorerRef={explorer}
             entries={currentListing?.data?.items ?? []}
             selectedId={selection?.id ?? (browsing ? folder?.id : undefined)}
             folderName={listTitle}
@@ -346,7 +354,7 @@ export function FileWorkspace({
               onToggleFavorites: toggleFavorites,
             }}
             tools={search ? (
-              <Cluster gap="xs">
+              <Cluster gap="xs" className="*:min-w-0 *:max-w-full">
                 <NativeSelect
                   size="sm"
                   aria-label="Type de document"
@@ -399,8 +407,12 @@ export function FileWorkspace({
             emptyMessage={emptyMessage}
             sizeLabel={(node) => formatFileSize(node.size)}
             onOpen={(node) => {
-              if (browsing && node.kind === "folder") openFolder([...folderPath, node])
-              else setSelection(node)
+              if (browsing && node.kind === "folder") {
+                openFolder([...folderPath, node])
+              } else {
+                setSelection(node)
+                if (node.kind === "file") details.current?.focus()
+              }
             }}
             onPage={(page) => setBrowse((current) => ({ ...current, page }))}
             onBack={browsing && folder ? () => openFolder(folderPath.slice(0, -1)) : undefined}
@@ -408,8 +420,24 @@ export function FileWorkspace({
           />
         }
         details={
-          <section aria-label="Détails du document" className="h-full bg-card">
-            <ScrollArea className="h-full p-5">
+          <section
+            ref={details}
+            tabIndex={-1}
+            aria-label="Détails du document"
+            className="min-w-0 bg-card focus-visible:outline-primary md:h-full md:overflow-y-auto"
+          >
+            <div className="p-4 sm:p-5">
+              {selection?.kind === "file" && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="mb-4 md:hidden"
+                  onClick={() => explorer.current?.focus()}
+                >
+                  Revenir à la liste
+                </Button>
+              )}
               {detailData ? (
                 <DocumentDetails
                   node={detailData.node}
@@ -442,7 +470,7 @@ export function FileWorkspace({
                 </Stack>
               ) : selection || (browsing && folder && !currentListing) ? (
                 <Stack gap="sm">
-                  <p role="status" className="sr-only">
+                  <p role="status" className="text-sm text-muted-foreground">
                     Chargement des détails…
                   </p>
                   <Skeleton className="h-8 w-2/3" />
@@ -457,7 +485,7 @@ export function FileWorkspace({
                   <EmptyDescription>Sélectionnez un dossier ou un fichier.</EmptyDescription>
                 </Empty>
               )}
-            </ScrollArea>
+            </div>
           </section>
         }
       />

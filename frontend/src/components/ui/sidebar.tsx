@@ -27,6 +27,7 @@ interface SidebarContextValue {
   openMobile: boolean
   setOpenMobile: (open: boolean) => void
   isMobile: boolean
+  triggerRef: React.RefObject<HTMLButtonElement | null>
   toggleSidebar: () => void
 }
 
@@ -52,6 +53,7 @@ function SidebarProvider({
 }) {
   const [open, setOpen] = React.useState(defaultOpen)
   const [openMobile, setOpenMobile] = React.useState(false)
+  const triggerRef = React.useRef<HTMLButtonElement>(null)
   const [isMobile, setIsMobile] = React.useState(() =>
     typeof window !== "undefined" && typeof window.matchMedia === "function"
       ? !window.matchMedia("(min-width: 768px)").matches
@@ -84,6 +86,7 @@ function SidebarProvider({
       openMobile,
       setOpenMobile,
       isMobile,
+      triggerRef,
       toggleSidebar,
     }),
     [state, open, openMobile, isMobile, toggleSidebar],
@@ -116,7 +119,7 @@ function Sidebar({
   children,
   ...props
 }: React.ComponentProps<"aside">) {
-  const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
+  const { isMobile, state, openMobile, setOpenMobile, triggerRef } = useSidebar()
 
   if (isMobile) {
     return (
@@ -126,6 +129,11 @@ function Sidebar({
           data-mobile="true"
           side="left"
           closeLabel="Fermer le menu latéral"
+          onCloseAutoFocus={event => {
+            if (!triggerRef.current) return
+            event.preventDefault()
+            triggerRef.current.focus()
+          }}
           className="w-72 border-sidebar-border bg-sidebar p-0 text-sidebar-foreground [&>button]:text-sidebar-foreground"
         >
           <SheetHeader className="sr-only">
@@ -160,16 +168,21 @@ function SidebarTrigger({
   onClick,
   ...props
 }: React.ComponentProps<typeof Button>) {
-  const { toggleSidebar, state } = useSidebar()
+  const { toggleSidebar, state, isMobile, openMobile, triggerRef } = useSidebar()
+  const label = isMobile ? "Ouvrir le menu latéral"
+    : state === "expanded" ? "Réduire la barre latérale" : "Développer la barre latérale"
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <Button
+          ref={triggerRef}
           data-slot="sidebar-trigger"
           type="button"
           variant="ghost"
           size="icon-sm"
-          aria-label={state === "expanded" ? "Réduire la barre latérale" : "Développer la barre latérale"}
+          aria-label={label}
+          aria-haspopup={isMobile ? "dialog" : undefined}
+          aria-expanded={isMobile ? openMobile : undefined}
           className={cn("size-8", className)}
           onClick={(event) => {
             onClick?.(event)
@@ -181,7 +194,7 @@ function SidebarTrigger({
         </Button>
       </TooltipTrigger>
       <TooltipContent side="bottom">
-        {state === "expanded" ? "Réduire la barre latérale" : "Développer la barre latérale"}
+        {label}
       </TooltipContent>
     </Tooltip>
   )

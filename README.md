@@ -246,6 +246,8 @@ L'aperçu Vite utilise les fichiers d'exemple de `frontend/src/data/workspace.ts
 
 Sur le dashboard Spring Boot, ouvrir **Annuaire** puis **Message** sur un collègue actif pour démarrer une conversation. **Chat privé** affiche l'historique et les non-lus. Après une coupure, les messages manqués se chargent automatiquement. Si un envoi a échoué, **Réessayer l’envoi** reprend le même message.
 
+Au clavier, utiliser Flèche haut ou Flèche bas dans le menu des modules, puis Entrée pour ouvrir l'onglet. Dans le chat, `Ctrl+Entrée` ou `Cmd+Entrée` envoie le message. Sur mobile, **Retour aux conversations** ramène à la liste.
+
 ### Développement et build
 
 Vite actualise l’interface sur **http://localhost:5173/** lors des modifications React ou CSS.
