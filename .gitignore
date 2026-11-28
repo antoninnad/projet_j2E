@@ -37,3 +37,7 @@ frontend/dist/
 # Contenus des fichiers importés (stockage local privé)
 /storage/
 .postgres-password
+
+# Sauvegardes locales (T46) : contiennent la base et les fichiers importés
+/sauvegardes/
+*.avant-restauration-*

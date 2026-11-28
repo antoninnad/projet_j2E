@@ -33,4 +33,7 @@ public interface FileRepository extends JpaRepository<File, Long> {
     /** Fichiers récents de toute l'entreprise (administrateur d'entreprise). */
     @Query("select f from File f where f.company.id = :companyId order by f.updatedAt desc, f.id desc")
     List<File> findRecentInCompany(@Param("companyId") Long companyId, Pageable pageable);
+
+    /** Fichiers d'une entreprise (T46 : réparation des contenus de démo). */
+    java.util.List<File> findByCompany_Id(Long companyId);
 }
