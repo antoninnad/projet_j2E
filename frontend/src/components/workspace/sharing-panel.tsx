@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react"
-import { AlertCircle, Info, Lock, Plus, Shield, Trash2, UserPlus, X } from "lucide-react"
+import { AlertCircle, Info, Lock, Shield, Trash2, UserPlus, X } from "lucide-react"
 import { toast } from "sonner"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
@@ -30,16 +30,22 @@ export type SharingPanelApi = Pick<
   | "listColleagues"
 >
 
+export type SharingAction = "threshold" | "contributor"
+
 export function SharingPanel({
   nodeId,
   nodeName,
   client = api,
   onClose,
+  action,
+  onChanged,
 }: {
   nodeId: string
   nodeName: string
   client?: SharingPanelApi
   onClose?: () => void
+  action?: SharingAction
+  onChanged?: () => void
 }) {
   const [info, setInfo] = useState<NodeSharingInfo | null>(null)
   const [colleagues, setColleagues] = useState<Colleague[]>([])
@@ -52,11 +58,12 @@ export function SharingPanel({
 
   useEffect(() => {
     const controller = new AbortController()
-    Promise.all([
-      client.getNodeSharing(nodeId, controller.signal),
-      client.listColleagues({ page: 0, size: 50 }, controller.signal).catch(() => null),
-    ])
-      .then(([sharing, usersPage]) => {
+    const { signal } = controller
+    void client.getNodeSharing(nodeId, signal)
+      .then(async sharing => {
+        const usersPage = action !== "threshold" && sharing.canManageSharing && !sharing.eligibleContributors
+          ? await client.listColleagues({ page: 0, size: 50 }, signal).catch(() => null)
+          : undefined
         if (controller.signal.aborted) return
         setInfo(sharing)
         setThresholdDraft(String(sharing.minAccessLevel))
@@ -76,14 +83,14 @@ export function SharingPanel({
       })
 
     return () => controller.abort()
-  }, [client, nodeId, reloadToken])
+  }, [action, client, nodeId, reloadToken])
 
   async function handleSaveThreshold(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!info) return
+    if (!info?.canManageSharing || busy) return
     setError(null)
     const parsed = Number(thresholdDraft)
-    if (!Number.isInteger(parsed) || parsed < 0) {
+    if (!thresholdDraft.trim() || !Number.isInteger(parsed) || parsed < 0) {
       setError("Le seuil minimum M doit être un entier supérieur ou égal à 0.")
       return
     }
@@ -92,6 +99,7 @@ export function SharingPanel({
       const updated = await client.updateNodeThreshold(nodeId, parsed)
       setInfo(updated)
       setThresholdDraft(String(updated.minAccessLevel))
+      onChanged?.()
       toast.success(`Seuil minimum mis à jour (M = ${updated.minAccessLevel})`)
     } catch (err) {
       setError(
@@ -106,7 +114,7 @@ export function SharingPanel({
 
   async function handleAddContributor(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!info) return
+    if (!info?.canManageSharing || busy) return
     setError(null)
     const userId = Number(selectedUserId)
     if (!userId) {
@@ -118,6 +126,7 @@ export function SharingPanel({
       const updated = await client.addNodeContributor(nodeId, userId)
       setInfo(updated)
       setSelectedUserId("")
+      onChanged?.()
       toast.success("Contributeur ajouté")
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Impossible d'ajouter ce contributeur.")
@@ -127,11 +136,13 @@ export function SharingPanel({
   }
 
   async function handleRemoveContributor(userId: number, name: string) {
+    if (!info?.canManageSharing || busy) return
     setError(null)
     setBusy(true)
     try {
       const updated = await client.removeNodeContributor(nodeId, userId)
       setInfo(updated)
+      onChanged?.()
       toast.success(`${name} retiré des contributeurs`)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Impossible de retirer ce contributeur.")
@@ -143,15 +154,16 @@ export function SharingPanel({
   const excludedIds = new Set<number>(
     info ? [info.owner.id, ...info.contributors.map((c) => c.id)] : [],
   )
-  const availableColleagues = colleagues.filter((u) => !excludedIds.has(u.id))
+  const availableColleagues = (info?.eligibleContributors ?? colleagues).filter(user => !excludedIds.has(user.id))
+  const Wrapper = action ? "div" : "section"
 
   return (
-    <section
-      aria-labelledby="panneau-partage-titre"
-      className="border-b bg-primary-subtle/35 p-4 sm:px-5"
+    <Wrapper
+      aria-labelledby={action ? undefined : "panneau-partage-titre"}
+      className={action ? undefined : "border-b bg-primary-subtle/35 p-4 sm:px-5"}
     >
       <Stack gap="md">
-        <Cluster justify="between">
+        {!action && <Cluster justify="between">
           <Cluster gap="sm">
             <Shield className="size-4 text-primary" aria-hidden="true" />
             <h2 id="panneau-partage-titre" className="text-sm font-semibold">
@@ -171,7 +183,7 @@ export function SharingPanel({
               <X aria-hidden="true" />
             </Button>
           )}
-        </Cluster>
+        </Cluster>}
 
         {error && (
           <Alert variant="destructive">
@@ -202,9 +214,8 @@ export function SharingPanel({
             <Skeleton className="h-32 w-full" />
           </div>
         ) : info ? (
-          <SplitGrid variant="equal">
-            {/* Carte Propriétaire & Seuil M */}
-            <Card className="py-4">
+          <SplitGrid variant="equal" className={action ? "md:grid-cols-1" : undefined}>
+            {action !== "contributor" && <Card className="py-4">
               <CardHeader>
                 <CardTitle className="text-xs uppercase tracking-wide text-muted-foreground">
                   Propriétaire
@@ -262,10 +273,8 @@ export function SharingPanel({
                   </form>
                 </Stack>
               </CardContent>
-            </Card>
-
-            {/* Carte Contributeurs */}
-            <Card className="py-4">
+            </Card>}
+            {action !== "threshold" && <Card className="py-4">
               <CardHeader>
                 <CardTitle className="text-xs uppercase tracking-wide text-muted-foreground">
                   Contributeurs ({info.contributors.length})
@@ -323,12 +332,18 @@ export function SharingPanel({
                     </Table>
                   )}
 
+                  {action === "contributor" && !info.canManageSharing && (
+                    <p role="status" className="text-sm text-muted-foreground">
+                      Vous pouvez consulter les contributeurs de ce fichier.
+                    </p>
+                  )}
+
                   {info.canManageSharing && (
                     <form
                       onSubmit={(event) => void handleAddContributor(event)}
                       className="flex flex-wrap items-end gap-2"
                     >
-                      <Field className="min-w-40 flex-1">
+                      <Field className="min-w-0 flex-1 basis-40 [&_[data-slot=native-select-wrapper]]:w-full">
                         <Label htmlFor="sharing-add-contributor">Ajouter un contributeur</Label>
                         <NativeSelect
                           id="sharing-add-contributor"
@@ -337,7 +352,7 @@ export function SharingPanel({
                           onChange={(event) => setSelectedUserId(event.target.value)}
                         >
                           <NativeSelectOption value="">
-                            Choisir un collègue actif…
+                            {availableColleagues.length ? "Choisir un collègue…" : "Aucun collègue éligible"}
                           </NativeSelectOption>
                           {availableColleagues.map((u) => (
                             <NativeSelectOption key={u.id} value={u.id}>
@@ -349,20 +364,19 @@ export function SharingPanel({
                       <Button
                         type="submit"
                         size="sm"
-                        disabled={busy || availableColleagues.length === 0}
+                        disabled={busy || !selectedUserId}
                       >
                         <UserPlus aria-hidden="true" />
-                        <Plus className="sr-only" />
                         Ajouter
                       </Button>
                     </form>
                   )}
                 </Stack>
               </CardContent>
-            </Card>
+            </Card>}
           </SplitGrid>
         ) : null}
       </Stack>
-    </section>
+    </Wrapper>
   )
 }

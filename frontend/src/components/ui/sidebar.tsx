@@ -130,9 +130,12 @@ function Sidebar({
           side="left"
           closeLabel="Fermer le menu latéral"
           onCloseAutoFocus={event => {
-            if (!triggerRef.current) return
             event.preventDefault()
-            triggerRef.current.focus()
+            const active = document.activeElement
+            // The next panel may already own focus when the sidebar finishes closing.
+            if (active === document.body || active?.closest('[data-slot="sidebar"][data-mobile="true"]')) {
+              triggerRef.current?.focus()
+            }
           }}
           className="w-72 border-sidebar-border bg-sidebar p-0 text-sidebar-foreground [&>button]:text-sidebar-foreground"
         >

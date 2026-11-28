@@ -897,6 +897,83 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+  /nodes/{nodeId}/sharing:
+    get:
+      tags: [Documents]
+      summary: Consulter le seuil d'accès et les contributeurs
+      operationId: getNodeSharing
+      parameters:
+        - $ref: '#/components/parameters/NodeId'
+      responses:
+        '200':
+          $ref: '#/components/responses/NodeSharing'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /nodes/{nodeId}/threshold:
+    patch:
+      tags: [Documents]
+      summary: Modifier le seuil minimum d'accès
+      operationId: updateNodeThreshold
+      parameters:
+        - $ref: '#/components/parameters/NodeId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [minAccessLevel]
+              properties:
+                minAccessLevel: {type: integer, minimum: 0}
+      responses:
+        '200':
+          $ref: '#/components/responses/NodeSharing'
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /nodes/{nodeId}/contributors:
+    post:
+      tags: [Documents]
+      summary: Ajouter un contributeur actif qui atteint le seuil du document
+      operationId: addNodeContributor
+      parameters:
+        - $ref: '#/components/parameters/NodeId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userId]
+              properties:
+                userId: {type: integer, format: int64, minimum: 1}
+      responses:
+        '200':
+          $ref: '#/components/responses/NodeSharing'
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /nodes/{nodeId}/contributors/{userId}:
+    delete:
+      tags: [Documents]
+      summary: Retirer un contributeur
+      operationId: removeNodeContributor
+      parameters:
+        - $ref: '#/components/parameters/NodeId'
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '200':
+          $ref: '#/components/responses/NodeSharing'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /nodes/{nodeId}/move:
     post:
       tags: [Documents]
@@ -1257,6 +1334,11 @@ paths:
           $ref: '#/components/responses/NotFound'
 components:
   parameters:
+    NodeId:
+      name: nodeId
+      in: path
+      required: true
+      schema: {type: integer, format: int64}
     CompanyId:
       name: companyId
       in: path
@@ -1648,6 +1730,34 @@ components:
       properties:
         targetFolderId: {type: integer, format: int64}
         version: {type: integer, format: int64, description: Version chargée ; 409 si elle a changé}
+    SharingPerson:
+      type: object
+      required: [id, username, firstName, lastName]
+      properties:
+        id: {type: integer, format: int64}
+        username: {type: string}
+        firstName: {type: string}
+        lastName: {type: string}
+    NodeSharing:
+      type: object
+      required: [nodeId, nodeName, departmentName, owner, minAccessLevel, parentMinAccessLevel, actorAccessLevel, isCompanyAdmin, canManageSharing, contributors, eligibleContributors]
+      properties:
+        nodeId: {type: string}
+        nodeName: {type: string}
+        departmentName: {type: string}
+        owner: {$ref: '#/components/schemas/SharingPerson'}
+        minAccessLevel: {type: integer, minimum: 0}
+        parentMinAccessLevel: {type: integer, minimum: 0}
+        actorAccessLevel: {type: integer, minimum: -1, description: Niveau du membre dans le département ou -1 sans adhésion}
+        isCompanyAdmin: {type: boolean}
+        canManageSharing: {type: boolean}
+        contributors:
+          type: array
+          items: {$ref: '#/components/schemas/SharingPerson'}
+        eligibleContributors:
+          type: array
+          items: {$ref: '#/components/schemas/SharingPerson'}
+          description: Membres actifs qui atteignent le seuil et peuvent être ajoutés par le compte connecté.
     NodePermissions:
       type: object
       description: Actions autorisées pour le compte connecté (PermissionService).
@@ -1721,6 +1831,12 @@ components:
             type: string
           description: Erreurs champ par champ, par exemple confirmPassword
   responses:
+    NodeSharing:
+      description: Seuil, contributeurs et droits de partage pour le compte connecté
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/NodeSharing'
     BadRequest:
       description: Requête invalide ou mal formée
       content:

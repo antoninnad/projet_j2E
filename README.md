@@ -240,6 +240,8 @@ Sélectionner un fichier pour consulter ses détails et son aperçu. Les textes,
 
 Avec le droit de modification, **Modifier le texte** permet d'enregistrer (`Ctrl+S` ou `Cmd+S`) ou d'annuler le brouillon. En cas de conflit, **Recharger la version récente** permet de comparer le texte du serveur avec le brouillon avant de réessayer. Les fichiers binaires peuvent être remplacés. Le déplacement et la suppression dépendent du droit de suppression.
 
+Dans les détails d'un fichier, **Ajouter un contributeur** propose les membres actifs du département qui atteignent le seuil du fichier. **Modifier le niveau d'accès** change ce seuil. Ces actions sont réservées au propriétaire qui atteint le seuil, aux membres dont le niveau le dépasse et à l'administrateur d'entreprise.
+
 Dans **Documents**, rechercher un fichier ou un dossier par nom et filtrer les résultats par type ou département. L'étoile dans les détails ajoute ou retire un favori. L'étoile de l'explorateur ouvre la vue **Mes favoris**.
 
 L'aperçu Vite utilise les fichiers d'exemple de `frontend/src/data/workspace.ts` pour la recherche, les favoris et l'édition de texte. Les brouillons survivent au changement de fichier tant que l'explorateur reste ouvert. `Ctrl+S` ou `Cmd+S` enregistre le brouillon en mémoire. Sur mobile, les deux panneaux sont empilés.
@@ -261,3 +263,16 @@ npm run build
 ```
 
 Vite génère `app.js` et `app.css` dans `src/main/resources/static/ui/`. Spring Boot sert ces fichiers sur `/ui/` au port 8080. La compilation frontend se lance avec npm.
+
+### Tests navigateur
+
+```bash
+cd frontend
+npm ci
+npx playwright install --only-shell chromium
+npm run test:e2e
+```
+
+La suite démarre Spring Boot sur `127.0.0.1:8687` avec les données de démo, une base H2 en mémoire et un stockage temporaire. Elle vérifie l'import, les favoris après rechargement, le conflit entre deux onglets, les droits de partage, le chat en temps réel après une coupure et les écrans à 320 et 390 px.
+
+Si le port est occupé, lancer par exemple `E2E_PORT=8688 npm run test:e2e`. En cas d'échec, les captures et traces se trouvent dans `frontend/test-results/`.

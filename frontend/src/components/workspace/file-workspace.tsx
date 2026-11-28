@@ -451,6 +451,10 @@ export function FileWorkspace({
                   favoriteBusy={favoriteBusy}
                   onToggleFavorite={() => void toggleFavorite(detailData.node)}
                   onNodeAction={kind => setAction({ kind, node: detailData.node })}
+                  onSharingChanged={() => {
+                    refreshListing()
+                    setDetailRevision(value => value + 1)
+                  }}
                 />
               ) : currentDetail?.error ? (
                 <Stack gap="sm">

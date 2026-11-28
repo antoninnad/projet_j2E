@@ -6,13 +6,19 @@ on:
     branches: [main]
     paths:
       - "frontend/**"
-      - "src/main/resources/templates/**"
+      - "src/main/**"
+      - "pom.xml"
+      - "mvnw"
+      - ".mvn/**"
       - ".github/workflows/frontend-ci.yml"
   pull_request:
     branches: [main]
     paths:
       - "frontend/**"
-      - "src/main/resources/templates/**"
+      - "src/main/**"
+      - "pom.xml"
+      - "mvnw"
+      - ".mvn/**"
       - ".github/workflows/frontend-ci.yml"
   workflow_dispatch:
 
@@ -56,3 +62,24 @@ jobs:
 
       - name: Build production bundle & verify Thymeleaf CSS scan
         run: npm run build && npm run check:bundle
+
+      - name: Setup Java for browser tests
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps --only-shell chromium
+
+      - name: Browser tests (Playwright and Spring Boot)
+        run: npx playwright test
+
+      - name: Upload browser test diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: frontend/test-results/
+          if-no-files-found: ignore
