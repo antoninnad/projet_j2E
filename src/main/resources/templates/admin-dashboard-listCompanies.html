@@ -20,9 +20,19 @@
     </div>
 
     <section th:each="company : ${companies}" class="overflow-hidden rounded-xl border border-border bg-background shadow-sm">
-        <header class="border-b border-border bg-muted/30 px-5 py-4">
-            <h2 class="text-base font-semibold" th:text="${company.name}">Entreprise</h2>
-            <p class="mt-1 font-mono text-xs text-muted-foreground" th:text="${company.code}">CODE</p>
+        <header class="flex flex-wrap items-center justify-between gap-4 border-b border-border bg-muted/30 px-5 py-4">
+            <div>
+                <h2 class="text-base font-semibold" th:text="${company.name}">Entreprise</h2>
+                <p class="mt-1 font-mono text-xs text-muted-foreground" th:text="${company.code}">CODE</p>
+            </div>
+            <form th:action="@{/admin/dashboard/companies/{id}/delete(id=${company.id})}" method="post"
+                  onsubmit="return confirm('Supprimer définitivement cette entreprise et toutes ses données ?');">
+                <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                <button type="submit"
+                        class="h-9 rounded-md border border-destructive/30 px-3 text-sm font-medium text-destructive hover:bg-destructive/10">
+                    Supprimer l’entreprise
+                </button>
+            </form>
         </header>
 
         <div class="space-y-5 p-5">
