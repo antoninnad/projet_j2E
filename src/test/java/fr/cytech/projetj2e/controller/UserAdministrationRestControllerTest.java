@@ -4,7 +4,10 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -108,5 +111,53 @@ class UserAdministrationRestControllerTest {
     void rejectsPageSizesAboveTheContractLimit() throws Exception {
         mockMvc.perform(get("/api/users").param("size", "101").session(session))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void approvesDeclinesAndUpdatesUserStatusOrOwnName() throws Exception {
+        actor.setId(1L);
+        User approved = new User();
+        approved.setId(12L);
+        approved.setUsername("tom.garcia");
+        approved.setFirstName("Tom");
+        approved.setLastName("Garcia");
+        approved.setEmail("tom@example.com");
+        approved.setStatus(AccountStatus.ACTIVE);
+        approved.setRole(UserRole.MEMBER);
+        approved.setCompany(actor.getCompany());
+
+        when(administration.approve(actor, 12L)).thenReturn(approved);
+        when(administration.disable(actor, 12L)).thenAnswer(invocation -> {
+            approved.setStatus(AccountStatus.DISABLED);
+            return approved;
+        });
+        when(administration.updateOwnName(actor, 1L, "Camille", "Laurent")).thenAnswer(invocation -> {
+            actor.setFirstName("Camille");
+            actor.setLastName("Laurent");
+            actor.setUsername("camille.laurent");
+            actor.setEmail("camille@example.com");
+            return actor;
+        });
+
+        mockMvc.perform(post("/api/users/12/approve").with(csrf()).session(session))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("ACTIVE"));
+
+        mockMvc.perform(post("/api/users/13/decline").with(csrf()).session(session))
+                .andExpect(status().isNoContent());
+        verify(administration).decline(actor, 13L);
+
+        mockMvc.perform(patch("/api/users/12").with(csrf()).session(session)
+                        .contentType("application/json")
+                        .content("{\"status\":\"DISABLED\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("DISABLED"));
+
+        mockMvc.perform(patch("/api/users/1").with(csrf()).session(session)
+                        .contentType("application/json")
+                        .content("{\"firstName\":\"Camille\",\"lastName\":\"Laurent\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.firstName").value("Camille"))
+                .andExpect(jsonPath("$.lastName").value("Laurent"));
     }
 }

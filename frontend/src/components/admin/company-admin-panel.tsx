@@ -75,7 +75,13 @@ function fullNameOf(user: Pick<User, "firstName" | "lastName" | "username" | "em
   return joined || user.username || user.email
 }
 
-export function CompanyAdminPanel({ client = api }: { client?: CompanyAdminApi }) {
+export function CompanyAdminPanel({
+  client = api,
+  refreshKey = 0,
+}: {
+  client?: CompanyAdminApi
+  refreshKey?: number
+}) {
   const [me, setMe] = useState<User | null>(null)
 
   const [accountSearch, setAccountSearch] = useState("")
@@ -134,7 +140,7 @@ export function CompanyAdminPanel({ client = api }: { client?: CompanyAdminApi }
         setAccountsLoading(false)
       })
     return () => controller.abort()
-  }, [client, accountSearch, accountsReload])
+  }, [client, accountSearch, accountsReload, refreshKey])
 
   useEffect(() => {
     const controller = new AbortController()

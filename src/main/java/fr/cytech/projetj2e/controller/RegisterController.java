@@ -30,7 +30,7 @@ public class RegisterController {
                          BindingResult result,
                          RedirectAttributes redirect) {
         if (!dto.getPassword().equals(dto.getConfirmPassword())) {
-            result.rejectValue("confirmPassword", "mismatch", "Passwords do not match");
+            result.rejectValue("confirmPassword", "mismatch", "Les mots de passe ne correspondent pas.");
         }
         if (result.hasErrors()) {
             return "register";
@@ -43,7 +43,9 @@ public class RegisterController {
             return "register";
         }
 
-        redirect.addFlashAttribute("success", "Account created, you can log in after admin approval.");
+        redirect.addFlashAttribute(
+                "success",
+                "Votre demande d'inscription a bien été enregistrée. Vous pourrez vous connecter après approbation par l'administrateur de votre entreprise.");
         return "redirect:/login";
     }
 }

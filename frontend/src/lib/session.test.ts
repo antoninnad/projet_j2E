@@ -54,4 +54,44 @@ describe("createSessionAwareFetcher (expiration de session)", () => {
     await expect(client.listUsers()).rejects.toMatchObject({ status: 403 })
     expect(navigate).not.toHaveBeenCalled()
   })
+
+  it("détecte une session expirée sur un 403 lorsque /api/auth/session confirme la perte de session", async () => {
+    const navigate = vi.fn()
+    const inner = vi.fn(async (url: string) => {
+      if (url === "/api/auth/session") {
+        return Response.json({ code: "FORBIDDEN", message: "Session requise." }, { status: 403 })
+      }
+      return Response.json({ code: "FORBIDDEN", message: "Interdit" }, { status: 403 })
+    })
+    const client = createApi({
+      fetcher: createSessionAwareFetcher({
+        fetcher: inner,
+        probeSessionOnForbidden: true,
+        navigate,
+      }),
+    })
+
+    await expect(client.listActivity()).rejects.toMatchObject({ status: 403 })
+    expect(navigate).toHaveBeenCalledWith("/login?expired=true")
+  })
+
+  it("ne redirige pas sur un 403 métier lorsque /api/auth/session confirme que la session est active", async () => {
+    const navigate = vi.fn()
+    const inner = vi.fn(async (url: string) => {
+      if (url === "/api/auth/session") {
+        return Response.json({ authenticated: true, user: { id: 1 } })
+      }
+      return Response.json({ code: "FORBIDDEN", message: "Droits insuffisants" }, { status: 403 })
+    })
+    const client = createApi({
+      fetcher: createSessionAwareFetcher({
+        fetcher: inner,
+        probeSessionOnForbidden: true,
+        navigate,
+      }),
+    })
+
+    await expect(client.listUsers()).rejects.toMatchObject({ status: 403 })
+    expect(navigate).not.toHaveBeenCalled()
+  })
 })

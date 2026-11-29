@@ -52,6 +52,7 @@ export function WorkspaceShell({
     restrictWorkspaceTab(readTabFromLocation(parseWorkspaceTab(initialTab, "files")), isAdmin),
   )
   const [chatPeer, setChatPeer] = useState(readChatPeerFromLocation)
+  const [adminRevision, setAdminRevision] = useState(0)
   const chat = useChat(client, embedded, embedded && activeTab === "chat", baseUrl, loginUrl)
 
   useEffect(() => {
@@ -145,17 +146,23 @@ export function WorkspaceShell({
 
               <TabsContent value="overview">
                 <Stack gap="lg">
-                  <PendingRegistrationsPanel client={client} />
-                  <CompanyAdminPanel client={client} />
+                  <PendingRegistrationsPanel
+                    client={client}
+                    onChanged={() => setAdminRevision((n) => n + 1)}
+                  />
+                  <CompanyAdminPanel client={client} refreshKey={adminRevision} />
                 </Stack>
               </TabsContent>
 
               <TabsContent value="registrations">
-                <PendingRegistrationsPanel client={client} />
+                <PendingRegistrationsPanel
+                  client={client}
+                  onChanged={() => setAdminRevision((n) => n + 1)}
+                />
               </TabsContent>
 
               <TabsContent value="departments">
-                <CompanyAdminPanel client={client} />
+                <CompanyAdminPanel client={client} refreshKey={adminRevision} />
               </TabsContent>
 
             </Tabs>

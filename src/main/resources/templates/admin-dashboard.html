@@ -77,8 +77,9 @@
         </div>
     </section>
 
-    <!-- Îlot React : Création d'entreprise et de son premier administrateur -->
-    <div id="company-creation-root"
+    <!-- Îlot React : Création d'entreprise et de son premier administrateur (réservé à l'administrateur plateforme) -->
+    <div th:if="${isPlatformAdmin}"
+         id="company-creation-root"
          data-react-mount="company-creation"
          th:attr="data-base-url=@{/},data-login-url=@{/adminLogin(expired=true)}">
     </div>

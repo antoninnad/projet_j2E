@@ -41,7 +41,13 @@ function formatDisplayName(user: User): string {
   return fullName || user.username || user.email
 }
 
-export function PendingRegistrationsPanel({ client = api }: { client?: RegistrationsApi }) {
+export function PendingRegistrationsPanel({
+  client = api,
+  onChanged,
+}: {
+  client?: RegistrationsApi
+  onChanged?: () => void
+}) {
   const [query, setQuery] = useState({ page: 0 })
   const [result, setResult] = useState<Page<User> | null>(null)
   const [loading, setLoading] = useState(true)
@@ -91,6 +97,7 @@ export function PendingRegistrationsPanel({ client = api }: { client?: Registrat
       if (action === "approve") await client.approveUser(user.id)
       else await client.declineUser(user.id)
       loadPage(query.page)
+      onChanged?.()
       const label = formatDisplayName(user)
       toast.success(
         action === "approve"

@@ -96,7 +96,7 @@ Conversations : Léa ↔ Hugo (3 messages, **1 non lu** pour Hugo), Camille ↔ 
 | Recherche et favoris | Inès | « budget » ne renvoie rien de Budget 2026 ; ses favoris |
 | Chat temps réel | Léa et Hugo dans deux navigateurs | Message non lu, puis échange en direct |
 | Activité | Camille, puis Inès | Tout pour l'administratrice ; seulement ce qui est accessible pour Inès |
-| Administration | Camille | Approuver Tom ; changer le niveau d'Inès. **À vérifier avant la démo** : depuis React, ces actions dépendent des routes d'administration de B1 (T14, T17), encore incomplètes au 28 novembre |
+| Administration | Camille | Approuver Tom ; désactiver/réactiver un compte ; changer le niveau d'Inès depuis l'onglet Administration React |
 | Isolation | Nadia | Aucune trace de l'Atelier Nova (recherche, activité, chat) |
 
 ## 2. Sauvegarde et restauration

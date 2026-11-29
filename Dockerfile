@@ -1,10 +1,11 @@
 FROM node:22.19.0-alpine AS frontend
 
 WORKDIR /app/frontend
-COPY frontend/package.json frontend/package-lock.json ./
+COPY frontend/package.json frontend/package-lock.json frontend/.nvmrc ./
 RUN npm ci
+COPY src/main/resources/templates /app/src/main/resources/templates
 COPY frontend/ ./
-RUN npm run build
+RUN npm run check:node && npm run build && npm run check:bundle
 
 FROM maven:3.9.11-eclipse-temurin-17 AS backend
 

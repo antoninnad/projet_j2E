@@ -41,6 +41,7 @@ function mountReactIslands() {
               fetcher: createSessionAwareFetcher({
                 baseUrl: element.dataset.baseUrl,
                 loginUrl: element.dataset.loginUrl,
+                probeSessionOnForbidden: true,
               }),
             })}
           />

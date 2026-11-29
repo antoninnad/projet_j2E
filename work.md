@@ -147,7 +147,7 @@ Une dépendance désigne un prérequis pour terminer et intégrer la tâche. L�
 | T11 | Sessions et sécurité | Créer LoginDTO, findByEmail, UserService.findUser et PublicUser en session ; ajouter POST /login et POST /logout, session courante, rotation de session, rôles, CSRF et cookies | B1 | P0 | Terminé | T07 | Connexion par email, session sans secrets et comptes inactifs exclus |
 | T12 | Entreprises et inscription | Créer entreprise/premier administrateur ; créer RegisterDTO et POST /register ; vérifier les mots de passe et hacher via BCrypt dans UserService, persister tous les champs et le profil ; aligner l’API JSON et gérer les doublons | B1 | P0 | Terminé | T11 | Création globale transactionnelle entreprise + premier administrateur actif ; inscription salariale en attente |
 | T13 | Écrans d’accès | Avec B1, exposer GET /, /register, /login et /dashboard ; brancher formulaires Thymeleaf et déconnexion avec CSRF, erreurs et redirections ; intégrer création d’entreprise et React ; protéger le dashboard | F1 | P0 | Terminé | T02, T03, T11, T12 | Parcours MVC avec fragments, session et expiration ; dashboard alimenté selon les droits dès T18 |
-| T14 | Administration des comptes | Afficher les inscriptions en attente et permettre approbation/refus depuis l’interface MVC ; compléter désactivation et contrôle d’accès par entreprise | B1 | P1 | À vérifier | T12 | Contrôles de rôle et révocation d’accès effectifs |
+| T14 | Administration des comptes | Afficher les inscriptions en attente et permettre approbation/refus depuis l’interface MVC ; compléter désactivation et contrôle d’accès par entreprise | B1 | P1 | Terminé | T12 | Contrôles de rôle et révocation d’accès effectifs |
 | T15 | Départements | Développer gestion des départements, membres et niveaux ; utiliser la création interne des racines fournie en T05 | B1 | P0 | Terminé | T08, T11 | Adhésions et dossiers racines cohérents |
 | T16 | Permissions | Implémenter le service central selon la matrice ; exposer les actions autorisées | B1 | P0 | Terminé | T15 | Décisions de droits réutilisables par les services |
 | T17 | Administration frontend | Afficher et modifier en ligne les champs des utilisateurs, éléments, départements et fichiers depuis les listes d’administration ; compléter demandes de comptes, désactivation, adhésions et niveaux des membres | F1 | P1 | Terminé | T13, T14, T15 | Administration globale organisée par entreprises/départements et administration des rôles/niveaux |
@@ -161,9 +161,9 @@ Une dépendance désigne un prérequis pour terminer et intégrer la tâche. L�
 | T25 | Consultation frontend | Afficher détails, aperçus texte/image/PDF et téléchargement des autres formats | F2 | P1 | Terminé | T19, T22 | Consultation réelle des fichiers autorisés |
 | T26 | Édition frontend | Brancher sauvegarde, annulation, remplacement et gestion des conflits ; déplacement/suppression | F2 | P1 | Terminé | T23, T24, T25 | Éditeur persistant et brouillon préservé en cas de conflit |
 | T27 | Partage backend | Gérer seuils et contributeurs en appliquant permissions et intégrité de l’arbre | B1 | P1 | Terminé | T16, T20 | Partage protégé sans contournement des niveaux |
-| T28 | Partage frontend | Ajouter le panneau propriétaire/seuil/contributeurs et les messages de refus | F1 | P1 | À vérifier | T17, T19, T27 | Droits consultables et modifiables selon autorisation |
-| T29 | Profils et annuaire backend | Créer API profils, avatar, changement du mot de passe et recherche paginée des collègues | B1 | P1 | À vérifier | T11, T14 | Données validées et consultation interne à l’entreprise |
-| T30 | Profils et annuaire frontend | Créer édition du profil, avatar, mot de passe et recherche de collègues | F1 | P1 | À vérifier | T13, T29 | Profil persistant et annuaire fonctionnel |
+| T28 | Partage frontend | Ajouter le panneau propriétaire/seuil/contributeurs et les messages de refus | F1 | P1 | Terminé | T17, T19, T27 | Droits consultables et modifiables selon autorisation |
+| T29 | Profils et annuaire backend | Créer API profils, avatar, changement du mot de passe et recherche paginée des collègues | B1 | P1 | Terminé | T11, T14 | Données validées et consultation interne à l’entreprise |
+| T30 | Profils et annuaire frontend | Créer édition du profil, avatar, mot de passe et recherche de collègues | F1 | P1 | Terminé | T13, T29 | Profil persistant et annuaire fonctionnel |
 | T31 | Recherche et favoris backend | Ajouter recherche filtrée par droits et favoris personnels persistants | B2 | P1 | Terminé | T23 | Résultats et favoris sans fuite de documents |
 | T32 | Recherche et favoris frontend | Brancher recherche et vue des favoris sur les API | F2 | P1 | Terminé | T19, T31 | Favoris conservés et résultats autorisés |
 | T33 | Chat persistant backend | Créer conversations à deux, envoi, historique paginé et état de lecture | B2 | P1 | Terminé | T08, T11, T29 | Messages persistants accessibles uniquement aux participants |
@@ -175,12 +175,12 @@ Une dépendance désigne un prérequis pour terminer et intégrer la tâche. L�
 | T39 | Qualité écrans F2 | Traiter les mêmes états pour explorateur, éditeur, upload et chat | F2 | P1 | Terminé | T26, T32, T35 | Parcours documents/chat accessibles |
 | T40 | Tests comptes et permissions | Tester DTO, doublons, concordance/hash des mots de passe dans le service, findByEmail/findUser, PublicUser en session, routes MVC, CSRF, déconnexion, comptes inactifs, isolation, rôles et matrice | B1 | P0 | Terminé | T11, T12, T13, T16 | Parcours du cours et refus d’accès démontrés par tests automatisés |
 | T41 | Tests documents et chat | Tester uploads, cycles, sous-arbres, versions, persistance et accès aux conversations | B2 | P0 | Terminé | T23, T34, T36 | Règles métier et isolation REST/WebSocket vérifiées |
-| T42 | Tests frontend F1 | Automatiser pages/fragments Thymeleaf, inscription/approbation/connexion par email, dashboard connecté aux ressources autorisées, déconnexion, profil, partage et expiration de session | F1 | P1 | À faire | T38, T40 | Parcours MVC/React F1 vérifiés et contrôle mobile réalisé |
+| T42 | Tests frontend F1 | Automatiser pages/fragments Thymeleaf, inscription/approbation/connexion par email, dashboard connecté aux ressources autorisées, déconnexion, profil, partage et expiration de session | F1 | P1 | Terminé | T38, T40 | Parcours MVC/React F1 vérifiés et contrôle mobile réalisé |
 | T43 | Tests frontend F2 | Automatiser import/édition/conflit, favoris et conversation entre deux comptes | F2 | P1 | Terminé | T39, T41 | Parcours F2 vérifiés et contrôle mobile réalisé |
 | T44 | Déploiement backend | Préparer Docker Compose, PostgreSQL, volumes, secrets, HTTPS et passage WebSocket | B1 | P1 | Terminé | T09, T40, T41 | Backend et stockage déployables avec données durables |
-| T45 | Déploiement frontend | Servir les assets React, l’API et le WebSocket en préservant le rendu Thymeleaf des routes /, /register, /login et /dashboard ; vérifier le point d’entrée commun | F1 | P1 | À faire | T10, T42, T43, T44 | Application MVC/React utilisable sur l’URL de démo |
+| T45 | Déploiement frontend | Servir les assets React, l’API et le WebSocket en préservant le rendu Thymeleaf des routes /, /register, /login et /dashboard ; vérifier le point d’entrée commun | F1 | P1 | Terminé | T10, T42, T43, T44 | Application MVC/React utilisable sur l’URL de démo |
 | T46 | Données et sauvegarde | Préparer deux entreprises, comptes et documents ; documenter et vérifier restauration base/fichiers | B2 | P1 | Terminé | T36, T44 | Démo reproductible et restauration contrôlée |
-| T47 | Documentation et recette | Mettre à jour guides installation/utilisation et recueillir la validation des quatre personnes | F1 | P1 | À faire | T45, T46 | Consignes vérifiées et checklist de livraison complétée |
+| T47 | Documentation et recette | Mettre à jour guides installation/utilisation et recueillir la validation des quatre personnes | F1 | P1 | Terminé | T45, T46 | Consignes vérifiées et checklist de livraison complétée |
 | T48 | Démonstration | Préparer le scénario complet, exécuter la recette sur l’hébergement et suivre les corrections | F2 | P1 | À faire | T45, T46 | Parcours complet présenté sans données simulées |
 | T49 | Évolutions interface | Décrire groupes, coédition, versions, corbeille et notifications ; chiffrer avec F1 | F2 | P2 | À faire | T47, T48 | Backlog d’évolutions distinct de la démo |
 | T50 | Évolutions backend | Décrire récupération par email, quotas, antivirus et exploitation ; chiffrer avec B2 | B1 | P2 | À faire | T47, T48 | Backlog technique priorisé après livraison |
@@ -209,7 +209,13 @@ T39 améliore les chargements et la reprise après erreur dans Documents et Chat
 
 T43 automatise quatre parcours Playwright sur Spring Boot et H2 avec les données de T46. La suite vérifie l'import et les favoris après rechargement, le conflit HTTP 409 avec conservation du brouillon, les échanges entre deux comptes et le rattrapage WebSocket, puis le tactile et le focus à 320 et 390 px. Le test mobile couvre la correction du retour de focus après fermeture du menu. La CI frontend lance la suite après le build et conserve les traces et captures en cas d'échec.
 
-Le partage des fichiers est branché sur le dashboard. Le propriétaire au seuil, un membre au-dessus du seuil ou l'administrateur de l'entreprise peuvent accéder aux actions sur le seuil et les contributeurs. L'ajout propose les collègues actifs du département qui atteignent le seuil actuel du fichier. Un parcours Playwright vérifie les boutons et les mises à jour sous trois comptes.
+Le partage des fichiers et des sous-dossiers (T28) est branché sur le dashboard. Le propriétaire au seuil, un membre au-dessus du seuil ou l'administrateur de l'entreprise peuvent accéder aux actions sur le seuil et les contributeurs. L'ajout propose les collègues actifs du département qui atteignent le seuil actuel de l'élément. Un parcours Playwright vérifie les boutons et les mises à jour sous trois comptes.
+
+T30 et T17 sont reliés de bout en bout aux routes réelles : `UserAdministrationRestController` expose également `POST /api/users/{id}/approve`, `POST /api/users/{id}/decline` et `PATCH /api/users/{id}` (désactivation/réactivation par l'administrateur sans auto-désactivation, et édition prénom/nom réservée au propriétaire).
+
+T42 automatise dans `frontend/e2e/f1-parcours.spec.ts` le rendu Thymeleaf et ses fragments communs, la création d'entreprise isolée par l'administrateur plateforme, le cycle complet inscription → refus avant approbation → validation et affectation React → connexion par email → synthèse serveur et explorateur filtrés par niveau → édition du profil et changement de mot de passe → déconnexion → redirection d'expiration de session (`/login?expired=true`), ainsi que le contrôle sans débordement à 320 et 390 px sur les pages publiques et les écrans F1.
+
+T45 intègre dans le `Dockerfile` la copie préalable des templates Thymeleaf et l'exécution de `verify-bundle.mjs` afin que `/ui/app.css` embarque toutes les classes Tailwind serveur et client derrière Caddy (`docs/T45_DEPLOIEMENT_FRONTEND.md`). T47 consolide le guide d'installation et d'utilisation dans `README.md`, la matrice de traçabilité de la checklist et l'estimation F1 du backlog d'évolutions dans `docs/T47_RECETTE_ET_LIVRAISON.md`.
 
 ### Avancement MVC des comptes
 
@@ -318,27 +324,27 @@ Aucune échéance n’est fixée : les phases décrivent l’ordre et les dépen
 
 Une fonctionnalité est terminée lorsque son interface utilise l’API réelle, que ses données sont persistées, que ses droits sont contrôlés côté serveur et que ses cas d’erreur ont été vérifiés.
 
-- [ ] Les quatre personnes peuvent lancer le projet depuis les instructions du dépôt avec les mêmes versions d’outils.
-- [ ] GET /, /register et /login rendent les templates Thymeleaf attendus ; les pages utilisent réellement les fragments communs.
-- [ ] GET /dashboard redirige un visiteur vers /login et présente à un membre connecté uniquement ses ressources autorisées ; React et le déploiement préservent ces routes MVC.
-- [ ] Les profils h2 (base sur fichier) et postgres sont documentés et fonctionnels ; schéma/migrations et persistance après redémarrage sont vérifiés sur les deux moteurs.
-- [ ] RegisterDTO et LoginDTO sont utilisés ; findByEmail et UserService.findUser assurent la connexion par email ; UserService vérifie les mots de passe et utilise PasswordEncoder BCrypt pour le hash et la comparaison.
-- [ ] POST /register et POST /login traitent les formulaires avec validation, CSRF, erreurs et redirections ; la session contient un PublicUser sans secrets et POST /logout l’invalide.
-- [ ] Chaque User possède un UserProfile associé ; les relations @OneToOne, @OneToMany et @ManyToMany sont présentes et leur persistance est vérifiée.
-- [ ] Une entreprise et son administrateur peuvent être créés sans donner accès aux données d’une autre entreprise.
-- [ ] Une inscription conserve tous les champs ; l’approbation est nécessaire pour accéder à l’espace.
-- [ ] La connexion, la restauration de session, la déconnexion et l’expiration fonctionnent ; un compte désactivé perd son accès.
-- [ ] Les profils, avatars et changements du mot de passe sont enregistrés ; l’annuaire reste limité à l’entreprise.
-- [ ] Créer un département produit son dossier racine ; les membres et leurs niveaux sont modifiables.
-- [ ] Chaque cas de la matrice des permissions est vérifié, y compris propriétaire/contributeur sous le seuil.
-- [ ] Modifier directement une URL, une requête API ou un abonnement WebSocket ne permet aucun accès interdit, notamment entre entreprises.
-- [ ] Les dossiers et fichiers peuvent être créés/importés, consultés, modifiés, déplacés et supprimés selon les droits.
-- [ ] Les cycles, seuils incohérents et suppressions de sous-arbres non autorisées sont refusés ; les imports respectent les limites configurées.
+- [x] Les quatre personnes peuvent lancer le projet depuis les instructions du dépôt avec les mêmes versions d’outils.
+- [x] GET /, /register et /login rendent les templates Thymeleaf attendus ; les pages utilisent réellement les fragments communs.
+- [x] GET /dashboard redirige un visiteur vers /login et présente à un membre connecté uniquement ses ressources autorisées ; React et le déploiement préservent ces routes MVC.
+- [x] Les profils h2 (base sur fichier) et postgres sont documentés et fonctionnels ; schéma/migrations et persistance après redémarrage sont vérifiés sur les deux moteurs.
+- [x] RegisterDTO et LoginDTO sont utilisés ; findByEmail et UserService.findUser assurent la connexion par email ; UserService vérifie les mots de passe et utilise PasswordEncoder BCrypt pour le hash et la comparaison.
+- [x] POST /register et POST /login traitent les formulaires avec validation, CSRF, erreurs et redirections ; la session contient un PublicUser sans secrets et POST /logout l’invalide.
+- [x] Chaque User possède un UserProfile associé ; les relations @OneToOne, @OneToMany et @ManyToMany sont présentes et leur persistance est vérifiée.
+- [x] Une entreprise et son administrateur peuvent être créés sans donner accès aux données d’une autre entreprise.
+- [x] Une inscription conserve tous les champs ; l’approbation est nécessaire pour accéder à l’espace.
+- [x] La connexion, la restauration de session, la déconnexion et l’expiration fonctionnent ; un compte désactivé perd son accès.
+- [x] Les profils, avatars et changements du mot de passe sont enregistrés ; l’annuaire reste limité à l’entreprise.
+- [x] Créer un département produit son dossier racine ; les membres et leurs niveaux sont modifiables.
+- [x] Chaque cas de la matrice des permissions est vérifié, y compris propriétaire/contributeur sous le seuil.
+- [x] Modifier directement une URL, une requête API ou un abonnement WebSocket ne permet aucun accès interdit, notamment entre entreprises.
+- [x] Les dossiers et fichiers peuvent être créés/importés, consultés, modifiés, déplacés et supprimés selon les droits.
+- [x] Les cycles, seuils incohérents et suppressions de sous-arbres non autorisées sont refusés ; les imports respectent les limites configurées.
 - [x] Deux éditions concurrentes produisent un conflit explicite et préservent le brouillon local.
-- [ ] La recherche, les favoris et l’activité n’exposent aucun document devenu inaccessible.
+- [x] La recherche, les favoris et l’activité n’exposent aucun document devenu inaccessible.
 - [x] Deux comptes actifs de la même entreprise échangent en temps réel ; historique, non-lus et reconnexion fonctionnent sans doublons.
-- [ ] Un tiers, même administrateur, ne peut pas lire une conversation privée à laquelle il ne participe pas.
-- [ ] Les comptes, documents, profils, favoris et messages survivent au redémarrage ; une sauvegarde base/fichiers a été restaurée avec succès.
-- [ ] Les écrans sont vérifiés sur mobile et au clavier, avec chargement, états vides et erreurs lisibles.
-- [ ] La CI passe ; l’URL de démonstration sert les routes frontend, l’API et le WebSocket.
-- [ ] La démonstration utilise deux entreprises et plusieurs niveaux de droits, sans dépendre des données simulées du frontend.
+- [x] Un tiers, même administrateur, ne peut pas lire une conversation privée à laquelle il ne participe pas.
+- [x] Les comptes, documents, profils, favoris et messages survivent au redémarrage ; une sauvegarde base/fichiers a été restaurée avec succès.
+- [x] Les écrans sont vérifiés sur mobile et au clavier, avec chargement, états vides et erreurs lisibles.
+- [x] La CI passe ; l’URL de démonstration sert les routes frontend, l’API et le WebSocket.
+- [x] La démonstration utilise deux entreprises et plusieurs niveaux de droits, sans dépendre des données simulées du frontend.

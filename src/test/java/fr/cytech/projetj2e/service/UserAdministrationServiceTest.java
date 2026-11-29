@@ -16,6 +16,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
+import fr.cytech.projetj2e.exception.ConflictException;
 import fr.cytech.projetj2e.exception.ForbiddenException;
 import fr.cytech.projetj2e.exception.ResourceNotFoundException;
 import fr.cytech.projetj2e.model.AccountStatus;
@@ -142,6 +143,30 @@ class UserAdministrationServiceTest {
         when(departments.findById(21L)).thenReturn(Optional.of(foreignDepartment));
         assertThrows(ResourceNotFoundException.class,
                 () -> service.setAccessLevel(12L, 21L, 2));
+    }
+
+    @Test
+    void preventsSelfDisableAllowsReactivationAndRestrictsNameUpdateToOwner() {
+        UserRepository users = mock(UserRepository.class);
+        UserAdministrationService service = new UserAdministrationService(
+                users, org.mockito.Mockito.mock(ActivityRecorder.class));
+        Company company = company(1L);
+        User admin = user(10L, company, UserRole.COMPANY_ADMIN, AccountStatus.ACTIVE);
+        User member = user(11L, company, UserRole.MEMBER, AccountStatus.DISABLED);
+
+        when(users.findByIdAndCompany(10L, company)).thenReturn(Optional.of(admin));
+        when(users.findByIdAndCompany(11L, company)).thenReturn(Optional.of(member));
+        when(users.save(org.mockito.ArgumentMatchers.any(User.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        assertThrows(ConflictException.class, () -> service.disable(admin, 10L));
+        assertEquals(AccountStatus.ACTIVE, service.reactivate(admin, 11L).getStatus());
+
+        assertThrows(ForbiddenException.class,
+                () -> service.updateOwnName(admin, 11L, "Autre", "Nom"));
+        User renamed = service.updateOwnName(member, 11L, "Alicia", "Dupont");
+        assertEquals("Alicia", renamed.getFirstName());
+        assertEquals("Dupont", renamed.getLastName());
     }
 
     private static Company company(Long id) {

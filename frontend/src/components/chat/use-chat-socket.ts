@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useState } from "react"
 import { resolveAppPath } from "@/app/routes"
-import { expiredLoginUrl } from "@/lib/session"
+import { expiredLoginUrl, isLoggingOut } from "@/lib/session"
 import type { ChatMessage } from "@/types/api"
 
 export type ChatEvent =
@@ -60,7 +60,9 @@ export function useChatSocket(
         window.clearInterval(heartbeat)
         if (code === 4401) {
           setConnection("expired")
-          window.location.assign(loginUrl || expiredLoginUrl(baseUrl))
+          if (!isLoggingOut()) {
+            window.location.assign(loginUrl || expiredLoginUrl(baseUrl))
+          }
         } else if (code === 4429) {
           setConnection("limited")
         } else {

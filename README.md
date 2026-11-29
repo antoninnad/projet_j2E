@@ -1,278 +1,176 @@
-# Projet J2EE
+# Lagui — Espace collaboratif multi-entreprises (Projet J2EE)
 
-Application **Spring Boot** avec **Thymeleaf**, structurée comme les projets de `dev_JEE`.
+Application collaborative **Spring Boot 4 / Java**, **Thymeleaf** et **React 19 / TypeScript / Tailwind CSS v4 (shadcn/ui)** permettant aux salariés d'une entreprise de partager des dossiers et fichiers selon des seuils de permissions par département, de consulter l'annuaire interne, de suivre l'activité et d'échanger par chat privé en temps réel.
 
-## Sommaire
-
-- [Démarrer](#démarrer)
-- [Modèle de données](#modèle-de-données)
-- [Contrôle d'accès](#contrôle-daccès)
-- [Constructeurs de `Folder`](#constructeurs-de-folder)
-- [Relations](#relations)
+Chaque entreprise est strictement isolée : comptes, départements, documents, profils, journal d'activité et conversations d'une entreprise ne sont jamais visibles depuis une autre entreprise.
 
 ---
 
-## Démarrer
+## Sommaire
 
-Prérequis : Java 17 ou supérieur, Node.js 22.12 ou supérieur et npm 10 ou supérieur.
+- [Prérequis](#prérequis)
+- [Démarrage rapide (H2 et PostgreSQL)](#démarrage-rapide-h2-et-postgresql)
+- [Déploiement conteneurisé (Docker Compose & Caddy)](#déploiement-conteneurisé-docker-compose--caddy)
+- [Comptes de démonstration et sauvegarde](#comptes-de-démonstration-et-sauvegarde)
+- [Architecture MVC, API REST et WebSocket](#architecture-mvc-api-rest-et-websocket)
+- [Modèle de données et matrice des permissions](#modèle-de-données-et-matrice-des-permissions)
+- [Guide d'utilisation par module](#guide-dutilisation-par-module)
+- [Tests automatisés et intégration continue](#tests-automatisés-et-intégration-continue)
 
-Lancer le backend depuis la racine du projet :
+---
+
+## Prérequis
+
+- **Java** : JDK 17 ou supérieur (compatible OpenJDK 17 / 21)
+- **Node.js** : `>= 22.12.0` (ex. `v22.19.0` via `.nvmrc`) et **npm** `>= 10`
+- **Docker & Docker Compose** *(optionnel en local H2, requis pour PostgreSQL et le déploiement)*
+
+---
+
+## Démarrage rapide (H2 et PostgreSQL)
+
+### 1. Mode local standard (profil `h2` sur fichier — recommandé pour le cours et la démo)
 
 ```bash
+# Compiler le bundle React/Tailwind dans src/main/resources/static/ui (si modifié)
+cd frontend
+npm ci
+npm run build
+cd ..
+
+# Démarrer Spring Boot avec persistance H2 sur fichier (./data/projetdb.mv.db)
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=h2
 ```
 
-Au premier démarrage en profil `h2`, deux entreprises de démonstration sont chargées (Atelier Nova et
-Horizon Logistique, mot de passe commun `Demo2026!`, par exemple `camille.laurent@nova.example`).
-Comptes, scénario de démonstration, sauvegarde et restauration (`scripts/sauvegarde.sh`, `scripts/restauration.sh`) :
-[docs/T46_DONNEES_ET_SAUVEGARDE.md](docs/T46_DONNEES_ET_SAUVEGARDE.md). Désactiver la démo avec `APP_DEMO_ENABLED=false`.
+- L'application écoute sur **http://localhost:8080/** (accueil Thymeleaf `/`, connexion `/login`, inscription `/register`, espace de travail `/dashboard`).
+- Au premier démarrage, deux entreprises de démonstration sont chargées automatiquement (**Atelier Nova** et **Horizon Logistique**). Pour démarrer sans données de démo : `APP_DEMO_ENABLED=false ./mvnw spring-boot:run -Dspring-boot.run.profiles=h2`.
 
-Profil PostgreSQL local :
+### 2. Mode développement frontend avec rechargement à chaud (Vite HMR)
+
+```bash
+# Terminal 1 : serveur Vite (:5173)
+cd frontend
+npm run dev
+
+# Terminal 2 : Spring Boot (:8080) branché sur le serveur Vite pour les îlots React
+./mvnw spring-boot:run -Dspring-boot.run.arguments="--app.frontend.dev-server-url=http://localhost:5173"
+```
+
+- **http://localhost:8080/dashboard** sert le socle Thymeleaf connecté au backend réel avec HMR React.
+- **http://localhost:5173/** ouvre l'aperçu Vite autonome sur données simulées (`frontend/src/data/api-preview.ts`).
+
+### 3. Profil `postgres` local
 
 ```bash
 docker compose -f docker-compose.postgres.yml up -d postgres
 POSTGRES_URL=jdbc:postgresql://localhost:5433/projetj2e \
+POSTGRES_USER=projetj2e POSTGRES_PASSWORD=projetj2e \
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=postgres
 ```
 
-Les migrations Flyway sont dans `src/main/resources/db/migration`.
+Les migrations SQL versionnées par Flyway se trouvent dans `src/main/resources/db/migration` (`V1` à `V5`).
 
-Validation backend des deux bases :
+---
 
-```bash
-./mvnw test -Dspring.profiles.active=h2
-POSTGRES_URL=jdbc:postgresql://localhost:5433/projetj2e \
-POSTGRES_USER=projetj2e POSTGRES_PASSWORD=projetj2e \
-./mvnw test -Dspring.profiles.active=postgres
-```
-
-Déploiement backend conteneurisé :
-
-Copier `.env.example` vers `.env`, choisir un mot de passe PostgreSQL et démarrer :
+## Déploiement conteneurisé (Docker Compose & Caddy)
 
 ```bash
 cp .env.example .env
+# Définir un POSTGRES_PASSWORD robuste et, en production, PUBLIC_DOMAIN=demo.exemple.fr
 docker compose -f docker-compose.postgres.yml up -d --build
 ```
 
-L'application écoute sur `http://localhost:8080`. PostgreSQL est accessible uniquement
-dans le réseau Compose sur le port interne 5432. Caddy publie aussi l'application en
-HTTPS sur `https://localhost` (pour un domaine public, régler `PUBLIC_DOMAIN`). Le mot
-de passe PostgreSQL est fourni à l'application comme secret Docker monté dans
-`/run/secrets/postgres_password`, pas dans une variable app visible. Les données PostgreSQL et les fichiers
-importés sont conservés dans les volumes `projetj2e_postgres` et `projetj2e_storage`.
-
-Pour l'hébergement public, définir `PUBLIC_DOMAIN=demo.example.org`, ouvrir les ports
-80/443 et laisser Caddy obtenir et renouveler le certificat TLS. Caddy proxyfie les
-routes HTTP, les assets `/ui`, les API `/api` et le WebSocket `/ws/chat`; Spring Boot
-accepte les en-têtes `Forwarded` du proxy. Pour une recette locale, `localhost` utilise
-le certificat TLS local de Caddy.
-Si les ports hôtes `80` ou `443` sont déjà occupés sur la machine, ils peuvent être
-redéfinis avec `HTTP_PORT`, `HTTPS_PORT` et `HTTPS_UDP_PORT` dans `.env`.
-
-Dans un second terminal, lancer le frontend :
-
-```bash
-cd frontend
-npm ci
-npm run dev
-```
-
-## Contrats d'API
-
-Les contrats HTTP versionnés sont définis dans [openapi.yaml](./openapi.yaml).
-Ils décrivent les DTO, les paramètres de pagination, les filtres, les statuts
-HTTP et les erreurs JSON communes. Les routes REST sont préfixées par `/api`;
-les données sont isolées à l'entreprise de la session courante.
-
-Utiliser `frontend/src/lib/api.ts` pour les appels React et `frontend/src/types/api.ts` pour les DTO. `ApiError` expose le statut HTTP, le code et les erreurs par champ. Les listes API utilisent des indices de page à partir de zéro.
-
-- **http://localhost:8080/dashboard** affiche les dossiers et fichiers accessibles au compte connecté. Pour voir un dossier, utiliser un compte administrateur d'entreprise ou un compte membre avec une adhésion au département concerné.
-- **http://localhost:5173/** ouvre l'aperçu Vite autonome avec des données simulées, dont l'éditeur et les favoris de démonstration.
+- **Point d'entrée commun (`T44` / `T45`)** : Caddy publie l'application en HTTPS (`https://localhost` ou `https://$PUBLIC_DOMAIN`) et relaie vers `app:8080` les pages Thymeleaf (`/`, `/login`, `/register`, `/dashboard`), les assets compilés `/ui/*`, l'API JSON `/api/*` et le WebSocket `/ws/chat`.
+- **Persistance & sécurité** : le mot de passe PostgreSQL est monté en secret Docker (`/run/secrets/postgres_password`), et les données survivent aux redémarrages via les volumes `projetj2e_postgres` et `projetj2e_storage`.
+- Détails complets : [docs/T45_DEPLOIEMENT_FRONTEND.md](docs/T45_DEPLOIEMENT_FRONTEND.md).
 
 ---
 
-## Modèle de données
+## Comptes de démonstration et sauvegarde
 
-![Alt text](./graphs/diagramClass.jpg)
+Avec le profil `h2`, le mot de passe commun des comptes salariés de démonstration est **`Demo2026!`** :
+
+| Entreprise (code) | Compte | Rôle | Accès départements |
+|---|---|---|---|
+| **Atelier Nova** (`NOVA`) | `camille.laurent@nova.example` | Administratrice | Accès complet (Finance, Communication, RH) |
+| **Atelier Nova** (`NOVA`) | `lea.martin@nova.example` | Membre | Finance (`L=2`), Communication (`L=1`), RH (`L=1`) |
+| **Atelier Nova** (`NOVA`) | `hugo.bernard@nova.example` | Membre | Finance (`L=1`), contributeur sur `budget-previsionnel.csv` |
+| **Atelier Nova** (`NOVA`) | `ines.petit@nova.example` | Membre | Finance (`L=0`), Communication (`L=0`) |
+| **Atelier Nova** (`NOVA`) | `tom.garcia@nova.example` | En attente (`PENDING`) | Connexion refusée tant que non approuvé |
+| **Horizon Logistique** (`HORIZON`) | `nadia.roux@horizon.example` | Administratrice | Accès complet (Exploitation) |
+| **Horizon Logistique** (`HORIZON`) | `paul.moreau@horizon.example` | Membre | Exploitation (`L=1`) |
+| **Horizon Logistique** (`HORIZON`) | `sarah.lambert@horizon.example` | Membre | Exploitation (`L=0`) |
+
+- **Console plateforme** (`/adminLogin`) : `admin` / `admin123` (création d'entreprises et gestion globale).
+- **Sauvegarde et restauration conjointes base + stockage** (`scripts/sauvegarde.sh`, `scripts/restauration.sh`) et scénario de démonstration pas à pas : [docs/T46_DONNEES_ET_SAUVEGARDE.md](docs/T46_DONNEES_ET_SAUVEGARDE.md).
+
 ---
 
-## Relations
-| Type | Relation |
-|------|----------|
-| **1-1** | `User` ↔ `Profile` ; `Department` ↔ `Folder` racine |
-| **1-N** | `Folder` → `Node` (enfants) ; `User` → `Node` (propriétaire) ; `Department` → `Membership` |
-| **N-N** | `User` ↔ `Department` (via `Membership`, avec attribut `accessLevel`) ; `User` ↔ `Node` (contributeurs) |
- 
-Entités : `User`, `Profile`, `Department`, `Membership`, `Node` (`Folder`, `File`) → plus de 5.
- 
-Associer/dissocier graphiquement : ajouter/retirer un utilisateur d'un département (avec niveau), ajouter/retirer un contributeur d'un fichier/dossier, déplacer un nœud dans un dossier.
- 
-JPA : `Node` en `@Inheritance(strategy = SINGLE_TABLE)` ou `JOINED`. La relation `parent` (`@ManyToOne`) vit dans `Node`, `children` (`@OneToMany(mappedBy="parent")`) dans `Folder`.
-La page d’accueil est disponible sur <http://localhost:8080/>.
+## Architecture MVC, API REST et WebSocket
 
+- **Pages et fragments Thymeleaf (`@Controller`)** :
+  - `GET /` (`index.html`), `GET/POST /register` (`register.html` avec `RegisterDTO`), `GET/POST /login` (`login.html` avec `LoginDTO`), `POST /logout` et `GET /dashboard` (`dashboard.html`) partagent les fragments `fragments/{head,header,nav,messages,footer,ui}.html`.
+  - Formulaires protégés par jeton **CSRF**, mots de passe hachés via **BCrypt** (`PasswordEncoder`), rotation d'identifiant de session à la connexion et stockage d'un `PublicUser` sans secret en session.
+- **API JSON (`/api/**`, `@RestController`)** : décrite dans [openapi.yaml](./openapi.yaml), consommée par `frontend/src/lib/api.ts` avec la même session HTTP et le jeton CSRF. Une perte ou révocation de session redirige vers `/login?expired=true`.
+- **Temps réel (`/ws/chat`)** : WebSocket natif authentifié par session HTTP (`ChatHandshakeInterceptor`), limité aux deux participants actifs de la même entreprise (protocole détaillé dans [docs/T34_CHAT_TEMPS_REEL.md](docs/T34_CHAT_TEMPS_REEL.md)).
 
-## Regle de permission
-Soit `L` = niveau de l'utilisateur dans le département du nœud (via `Membership`), `M` = `minAccessLevel` du nœud.
- 
-| Situation | Voir | Modifier | Supprimer | Ajouter un contributeur |
-|-----------|:----:|:--------:|:---------:|:-----------------------:|
-| `L < M` | non (invisible) | non | non | non |
-| `L == M`, simple utilisateur | oui | non | non | non |
-| `L == M`, **contributeur** | oui | oui | à décider | non |
-| `L == M`, **propriétaire** | oui | oui | oui | oui |
-| `L > M` | oui | oui | oui | oui |
-| `ADMIN` global | tout | tout | tout | tout |
- 
-Règles d'intégrité à implémenter dans le service :
-- Un dossier **sans parent** est créé comme racine : création automatique du `Department` associé (nom = nom du dossier).
-- `minAccessLevel` d'un enfant **≥** celui du parent (sinon un fichier serait accessible dans un dossier invisible).
-- Un utilisateur ne peut définir un `minAccessLevel` **supérieur à son propre niveau** (à décider).
-- Interdire de déplacer un dossier dans l'un de ses descendants (cycle).
-- Suppression d'un dossier : cascade sur les enfants.
-Toute la logique doit être centralisée dans un `PermissionService` (`canView`, `canEdit`, `canDelete`, `canAddContributor`), idéalement testé unitairement.
- 
 ---
-## Securité
 
-### Gestion Connexion
+## Modèle de données et matrice des permissions
 
-La connexion utilise les sessions HTTP du serveur. Après authentification, l'identifiant
-de session est renouvelé et un objet `PublicUser` sans secret est stocké en session.
-Les routes privées rechargent l'utilisateur en base pour vérifier son statut actif.
+![Diagramme de classes](./graphs/diagramClass.jpg)
 
-### Encryptage de mot de passe
+### Relations JPA vérifiées
+- **`@OneToOne`** : `User` ↔ `UserProfile` (créé automatiquement à l'inscription) ; `Department` ↔ `Folder` racine.
+- **`@OneToMany`** : `Folder` → `Node` (`children`, suppression en cascade du sous-arbre) ; `Company` / `Department` → `Membership`.
+- **`@ManyToMany`** : `Node` ↔ `User` (`contributors`).
 
-Les mots de passe sont hachés avec le bean `PasswordEncoder` BCrypt de Spring Security.
-Aucun mot de passe en clair ni hash n'est exposé aux templates ou à `PublicUser`.
+### Matrice des droits (`PermissionService`)
+Pour un élément de seuil minimum **`M`** dans un département où le membre possède le niveau **`L`** :
 
-### Account creation
+| Situation | Voir / télécharger | Modifier | Supprimer | Gérer seuil & contributeurs |
+|---|:---:|:---:|:---:|:---:|
+| Compte externe, inactif, non connecté ou sans adhésion | Non | Non | Non | Non |
+| Membre avec `L < M` (même propriétaire ou contributeur) | Non (`404`) | Non | Non | Non |
+| Membre simple avec `L = M` | Oui | Non | Non | Non |
+| Contributeur explicite avec `L = M` | Oui | Oui | Non | Non |
+| Propriétaire avec `L = M` | Oui | Oui | Oui | Oui |
+| Membre avec `L > M` | Oui | Oui | Oui | Oui |
+| Administrateur de l'entreprise (`COMPANY_ADMIN`) | Oui | Oui | Oui | Oui |
 
-Each account is created by the user on the registration form, but a boolean will remain false until the admin approves the account. without the approval, login in should be automatically denied.
+Un enfant ne peut jamais avoir un seuil `M` inférieur à celui de son dossier parent, et un déplacement créant un cycle ou violant les seuils est refusé.
 
+---
 
-# Projet J2EE
+## Guide d'utilisation par module
 
-Application Spring Boot avec Thymeleaf, structurée comme les projets de `dev_JEE`.
+Sur `/dashboard`, la barre latérale rétractable donne accès aux 5 modules métier (`?tab=...`) :
 
-## Démarrer
+1. **Documents (`files`)** : navigation par départements et fil d'Ariane, recherche filtrée par type/département, favoris personnels, import avec progression (limite 20 Mo), aperçu texte/image/PDF, édition texte avec détection de conflit optimiste (`409` conservant le brouillon), remplacement binaire, déplacement, suppression et dialogue de **partage** (seuil `M` et contributeurs éligibles sur fichiers et sous-dossiers).
+2. **Annuaire (`directory`)** : modification de son profil (prénom, nom, biographie, avatar) et de son mot de passe, recherche paginée des collègues actifs de l'entreprise, tiroir de profil public et lancement direct d'une conversation privée.
+3. **Chat privé (`chat`)** : messagerie instantanée à deux par WebSocket, compteur de non-lus, reprise automatique sans doublon après coupure réseau et renvoi idempotent en cas d'échec.
+4. **Activité (`activity`)** : fil paginé des opérations récentes sur les documents, permissions et comptes (filtré selon les droits courants du lecteur, sans contenu de chat ni secret), complété par l'historique par élément dans les détails d'un document.
+5. **Administration (`admin`, réservé `COMPANY_ADMIN`)** : approbation ou refus des inscriptions en attente, désactivation/réactivation de comptes, création de départements (avec dossier racine automatique) et gestion des niveaux d'accès `L`.
 
-Voir les [commandes de lancement](#démarrer) en début de document.
+---
 
-## Entités
-
-### User
-
-Représente un utilisateur de l'application.
-
-Attributs du diagramme : `id` (`Long`), `firstName` (`String`), `lastName` (`String`), `email` (`String`) et `passwordHash` (`String`).
-
-Un utilisateur possède un profil, peut être propriétaire ou contributeur de plusieurs `Node`, et peut avoir plusieurs `Membership` et `RefreshToken`.
-
-La classe Java `fr.cytech.projetj2e.model.User` est un exemple JPA repris de `compte-client` ; elle utilise `username` et `password` et ne correspond pas encore aux attributs du diagramme.
-
-La section Sécurité prévoit aussi un `salt` et l'approbation des comptes, mais ces éléments ne figurent pas dans le diagramme et ne sont donc pas listés comme attributs confirmés ici.
-
-### Profile
-
-Contient les informations de profil d'un utilisateur. Le diagramme indique les attributs `profilePicture` (`String`) et `bio` (`String`). Chaque `Profile` appartient à exactement un `User`, et chaque `User` possède exactement un `Profile`.
-
-### Admin
-
-Représente un compte administrateur distinct de `User` dans le diagramme. Ses attributs sont `login` (`String`) et `password` (`String`). Le diagramme ne précise aucune association pour cette classe.
-
-### Node
-
-Classe abstraite commune à `Folder` et `File`. Elle regroupe les attributs `id` (`int`), `createdAt` (`Date`), `lastEditedAt` (`Date`), `owner` (`User`), `name` (`String`) et `contributors` (`List<User>`).
-
-Chaque `Node` a un propriétaire. Un utilisateur peut posséder plusieurs nœuds et contribuer à plusieurs nœuds. Les sous-types de `Node` sont contenus dans un `Folder` selon l'association `Children` du diagramme.
-
-### Folder
-
-Représente un dossier dans l'arborescence des fichiers de l'entreprise. Il hérite des attributs de `Node` et possède l'attribut `parentFolder` (`Folder`). Un dossier peut contenir plusieurs `Node` (fichiers ou sous-dossiers). Un dossier racine est associé à un `Department`.
-
-Chaque département constitue un dossier racine, puis les fichiers et sous-dossiers sont organisés par niveaux :
-
-| Niveau | Description |
-| --- | --- |
-| 0 | Dossier racine correspondant à un département, par exemple `Finance`. |
-| 1 | Fichier ou dossier directement contenu dans le département, par exemple `Paie`. |
-| 2 et plus | Fichier ou sous-dossier imbriqué dans un élément du niveau précédent. |
-
-La portée d'accès dépend du niveau accordé : le niveau 0 donne accès à tous les départements, le niveau 1 aux fichiers du département concerné et le niveau 2 aux sous-dossiers de niveau 2 de ce département.
-
-Le mode `Contributeur` permet de limiter les droits de contribution à un élément précis, par exemple un seul fichier situé au bout de l'arborescence.
-
-Exemple d'arborescence allant du niveau 0 au niveau 4 :
-
-```mermaid
-flowchart TD
-    D["Finance — département, niveau 0"] --> P["Paie — niveau 1"]
-    P --> A["2026 — niveau 2"]
-    A --> M["Mars — niveau 3"]
-    M --> F["bulletin-001.pdf — niveau 4"]
-```
-
-### File
-
-Représente un fichier stocké dans un dossier. Il hérite des attributs de `Node` et ajoute `originalFileName` (`String`), `contentType` (`String`), `size` (`long`) et `storagePath` (`String`).
-
-### Department
-
-Représente un département. Le diagramme l'associe à exactement un dossier racine (`rootFolder`) et à zéro ou plusieurs `Membership`. Les indications `field:type` et `method(type):type` affichées dans le diagramme sont des placeholders ; aucun attribut concret n'y est spécifié.
-
-### Membership
-
-Associe un `User` à un `Department` et porte son niveau d'accès. Le diagramme indique les attributs `id` (`Long`) et `accessLevel` (`int`). Chaque adhésion concerne un utilisateur et un département ; chacun d'eux peut avoir plusieurs adhésions.
-
-### RefreshToken
-
-Cette entité est décrite dans le README, mais n'apparaît pas dans le diagramme UML. Elle représente un jeton de renouvellement associé à un utilisateur. Les champs actuellement documentés sont `id` (`UUID`), `user_id` (`UUID`), `token_hash` (`String`), `created_at`, `expires_at` et `revoked_at` (`DateTime`). Un utilisateur peut posséder plusieurs jetons. Le type `UUID` de `user_id` diverge du type `Long` de `User.id` dans le diagramme et reste à harmoniser.
-
-
-## Frontend React et shadcn/ui
-
-L’interface principale est composée dans `frontend/src/App.tsx` et `frontend/src/components/workspace/`. Elle utilise les composants shadcn/ui `Resizable`, `Pagination`, `Avatar`, `Button`, `Input`, `Textarea`, `Badge` et `Sonner`. Le header réutilise `SiteMenu`, construit avec `NavigationMenu`.
-
-Sur le dashboard, l'explorateur charge les racines, les enfants par pages de six et les métadonnées avec le fil d'Ariane. Selon les droits renvoyés par le serveur, il permet de créer, renommer, déplacer ou supprimer un dossier. Ouvrir un dossier accessible en écriture pour importer un fichier par sélection ou glisser-déposer. La progression s'affiche pendant l'envoi.
-
-Sélectionner un fichier pour consulter ses détails et son aperçu. Les textes, images matricielles et PDF s'affichent dans le panneau. Le bouton **Télécharger** permet de récupérer le fichier dans son format d'origine.
-
-Avec le droit de modification, **Modifier le texte** permet d'enregistrer (`Ctrl+S` ou `Cmd+S`) ou d'annuler le brouillon. En cas de conflit, **Recharger la version récente** permet de comparer le texte du serveur avec le brouillon avant de réessayer. Les fichiers binaires peuvent être remplacés. Le déplacement et la suppression dépendent du droit de suppression.
-
-Dans les détails d'un fichier, **Ajouter un contributeur** propose les membres actifs du département qui atteignent le seuil du fichier. **Modifier le niveau d'accès** change ce seuil. Ces actions sont réservées au propriétaire qui atteint le seuil, aux membres dont le niveau le dépasse et à l'administrateur d'entreprise.
-
-Dans **Documents**, rechercher un fichier ou un dossier par nom et filtrer les résultats par type ou département. L'étoile dans les détails ajoute ou retire un favori. L'étoile de l'explorateur ouvre la vue **Mes favoris**.
-
-L'aperçu Vite utilise les fichiers d'exemple de `frontend/src/data/workspace.ts` pour la recherche, les favoris et l'édition de texte. Les brouillons survivent au changement de fichier tant que l'explorateur reste ouvert. `Ctrl+S` ou `Cmd+S` enregistre le brouillon en mémoire. Sur mobile, les deux panneaux sont empilés.
-
-Sur le dashboard Spring Boot, ouvrir **Annuaire** puis **Message** sur un collègue actif pour démarrer une conversation. **Chat privé** affiche l'historique et les non-lus. Après une coupure, les messages manqués se chargent automatiquement. Si un envoi a échoué, **Réessayer l’envoi** reprend le même message.
-
-Au clavier, utiliser Flèche haut ou Flèche bas dans le menu des modules, puis Entrée pour ouvrir l'onglet. Dans le chat, `Ctrl+Entrée` ou `Cmd+Entrée` envoie le message. Sur mobile, **Retour aux conversations** ramène à la liste.
-
-### Développement et build
-
-Vite actualise l’interface sur **http://localhost:5173/** lors des modifications React ou CSS.
-Les modifications Java nécessitent une relance du backend. Garder les deux terminaux ouverts.
-
-Pour compiler le frontend séparément :
+## Tests automatisés et intégration continue
 
 ```bash
+# 1. Tests unitaires et d'intégration Backend (H2 + PostgreSQL en CI)
+./mvnw test
+
+# 2. Pipeline qualité Frontend (Node >= 22.12, ESLint, TypeScript, Vitest + couverture, build Vite + check:bundle)
 cd frontend
-npm run build
-```
+npm run ci
 
-Vite génère `app.js` et `app.css` dans `src/main/resources/static/ui/`. Spring Boot sert ces fichiers sur `/ui/` au port 8080. La compilation frontend se lance avec npm.
-
-### Tests navigateur
-
-```bash
+# 3. Tests navigateur de bout en bout Playwright (démarre automatiquement Spring Boot + H2 sur 127.0.0.1:8687)
 cd frontend
-npm ci
 npx playwright install --only-shell chromium
 npm run test:e2e
 ```
 
-La suite démarre Spring Boot sur `127.0.0.1:8687` avec les données de démo, une base H2 en mémoire et un stockage temporaire. Elle vérifie l'import, les favoris après rechargement, le conflit entre deux onglets, les droits de partage, le chat en temps réel après une coupure et les écrans à 320 et 390 px.
-
-Si le port est occupé, lancer par exemple `E2E_PORT=8688 npm run test:e2e`. En cas d'échec, les captures et traces se trouvent dans `frontend/test-results/`.
+Références complémentaires :
+- Charte graphique **Ardoise & Cobalt / Capitalio** : [docs/CHARTE_GRAPHIQUE.md](docs/CHARTE_GRAPHIQUE.md)
+- Couverture backend documents & chat (`T41`) : [docs/T41_TESTS_DOCUMENTS_CHAT.md](docs/T41_TESTS_DOCUMENTS_CHAT.md)
+- Checklist complète de recette et livraison (`T47`) : [docs/T47_RECETTE_ET_LIVRAISON.md](docs/T47_RECETTE_ET_LIVRAISON.md)

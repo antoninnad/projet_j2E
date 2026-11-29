@@ -334,7 +334,7 @@ export function SharingPanel({
 
                   {action === "contributor" && !info.canManageSharing && (
                     <p role="status" className="text-sm text-muted-foreground">
-                      Vous pouvez consulter les contributeurs de ce fichier.
+                      Vous pouvez consulter les contributeurs de cet élément.
                     </p>
                   )}
 

@@ -69,7 +69,7 @@ public class AdminUserController {
         try {
             User actor = identity.requireActiveMember(session);
             administration.approve(actor, id);
-            redirect.addFlashAttribute("notice", "User approved.");
+            redirect.addFlashAttribute("notice", "Compte approuvé.");
             return "redirect:/admin/dashboard";
         } catch (RuntimeException exception) {
             redirect.addFlashAttribute("error", exception.getMessage());
@@ -84,7 +84,7 @@ public class AdminUserController {
         try {
             User actor = identity.requireActiveMember(session);
             administration.decline(actor, id);
-            redirect.addFlashAttribute("notice", "Registration declined.");
+            redirect.addFlashAttribute("notice", "Demande d'inscription refusée.");
             return "redirect:/admin/dashboard";
         } catch (RuntimeException exception) {
             redirect.addFlashAttribute("error", exception.getMessage());

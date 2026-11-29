@@ -20,8 +20,17 @@ for (const file of requiredFiles) {
 const cssPath = resolve(staticUiDir, 'app.css')
 if (existsSync(cssPath)) {
   const css = readFileSync(cssPath, 'utf8')
-  // Classes utilisées spécifiquement dans les templates Thymeleaf (fragments/messages.html, register.html)
-  const expectedTemplateClasses = ['bg-success-subtle', 'bg-warning-subtle', 'bg-destructive-subtle', 'max-w-lg']
+  // Classes utilisées spécifiquement dans les templates Thymeleaf et la charte graphique (T02, T10, T45)
+  const expectedTemplateClasses = [
+    'bg-success-subtle',
+    'bg-warning-subtle',
+    'bg-destructive-subtle',
+    'max-w-lg',
+    'auth-frame',
+    'auth-card',
+    'card-base',
+    'active-sidebar-item',
+  ]
   for (const cls of expectedTemplateClasses) {
     if (!css.includes(cls)) {
       errors.push(

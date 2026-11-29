@@ -57,9 +57,11 @@ export function DocumentDetails({ node, client, editing, favoriteBusy, onToggleF
       "Dernière mise à jour",
       new Intl.DateTimeFormat("fr-FR").format(new Date(node.updatedAt ?? node.createdAt)),
     ],
+    ...(file || node.parentId != null
+      ? [["Niveau d'accès minimum", String(node.minAccessLevel)]]
+      : []),
     ...(file
       ? [
-          ["Niveau d'accès minimum", String(node.minAccessLevel)],
           ["Type", node.contentType],
           ["Taille", formatFileSize(node.size)],
         ]
@@ -132,7 +134,7 @@ export function DocumentDetails({ node, client, editing, favoriteBusy, onToggleF
         </Cluster>
       )}
 
-      {file && permissions.manage && (
+      {(file || node.parentId != null) && permissions.manage && (
         <Cluster gap="sm">
           <Button type="button" size="sm" variant="outline" onClick={event => openSharing("contributor", event.currentTarget)}>
             <UserPlus aria-hidden="true" /> {SHARING_LABELS.contributor}
