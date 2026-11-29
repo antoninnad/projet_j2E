@@ -1,0 +1,24 @@
+meta {
+  name: 1 - Lister les racines (READ)
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/folders/roots
+  body: none
+  auth: none
+}
+
+script:post-response {
+  const roots = res.getBody();
+  const department = roots.find(root => root.name === bru.getEnvVar("department")) || roots[0];
+  bru.setVar("rootId", department.id);
+}
+
+tests {
+  test("racines des départements accessibles (200)", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.be.an("array").that.is.not.empty;
+  });
+}

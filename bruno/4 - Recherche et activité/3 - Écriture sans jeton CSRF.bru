@@ -1,0 +1,24 @@
+meta {
+  name: 3 - Écriture sans jeton CSRF (refusée)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/folders
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "parentId": {{rootId}},
+    "name": "Sans jeton"
+  }
+}
+
+tests {
+  test("refus sans en-tête X-CSRF-TOKEN (403)", function() {
+    expect(res.getStatus()).to.equal(403);
+  });
+}

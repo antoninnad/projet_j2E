@@ -78,6 +78,22 @@ npm ci
 npm run dev
 ```
 
+## API REST v1 et Bruno
+
+Toutes les routes REST répondent aussi en `/api/v1/...`, avec les mêmes règles que `/api/...`
+(session, jeton CSRF pour les écritures, droits). Le frontend React reste sur `/api`.
+
+La collection [Bruno](https://www.usebruno.com) du dossier `bruno/` montre le CRUD REST complet des dossiers
+et des fichiers avec les comptes de démonstration :
+
+1. démarrer l'application (`./mvnw spring-boot:run -Dspring-boot.run.profiles=h2`) ;
+2. dans Bruno : *Open Collection*, choisir le dossier `bruno/`, puis l'environnement `local` ;
+3. lancer la collection (*Run*) : connexion (session et jeton CSRF récupérés automatiquement), puis
+   créer, lire, lister, renommer et supprimer un dossier ; importer, lire, enregistrer (avec contrôle de
+   version), renommer et supprimer un fichier ; recherche, activité et refus sans jeton CSRF.
+
+En ligne de commande : `npx @usebruno/cli run --env local -r` depuis `bruno/`.
+
 ## Contrats d'API
 
 Les contrats HTTP versionnés sont définis dans [openapi.yaml](./openapi.yaml).

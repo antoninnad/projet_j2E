@@ -1,0 +1,24 @@
+meta {
+  name: 1 - Ouvrir la page de connexion
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/login
+  body: none
+  auth: none
+}
+
+script:post-response {
+  // Le formulaire contient le jeton CSRF de la session : il sert à la connexion puis à chaque écriture.
+  const match = String(res.getBody()).match(/name="_csrf" value="([^"]+)"/);
+  bru.setVar("csrf", match ? match[1] : "");
+}
+
+tests {
+  test("page de connexion (200) avec un jeton CSRF", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(bru.getVar("csrf")).to.not.be.empty;
+  });
+}

@@ -1,0 +1,18 @@
+meta {
+  name: 2 - Activité de l'entreprise
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/activity?page=0&size=10
+  body: none
+  auth: none
+}
+
+tests {
+  test("journal visible par l'administratrice (200)", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().items.length).to.be.above(0);
+  });
+}

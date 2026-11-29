@@ -75,6 +75,7 @@ frontend/
 | JSON (`@RestController`) | `GET /api/colleagues` | `ProfileRestController` | Annuaire des collègues actifs, sans champs d'administration |
 | Onglet React | `/dashboard?tab={files\|directory\|chat\|activity\|admin}` | `WorkspaceShell` (`routes.ts`) | Synchronisé via `History API` ; un reload HTTP repasse toujours par Spring MVC |
 | JSON (`@RestController`) | `/api/**` | Contrat `openapi.yaml` | API consommée par React (proxyfiée par Vite en dev) |
+| JSON (alias) | `/api/v1/**` | `ApiVersionAliasFilter` | Mêmes routes et règles que `/api/**` ; collection Bruno dans `bruno/` |
 | WebSocket | `/ws/chat` | `ChatWebSocketHandler` (T34) | Événements du chat poussés au compte connecté ; protocole dans `docs/T34_CHAT_TEMPS_REEL.md` (proxyfiée par Vite en dev) |
 
 ---

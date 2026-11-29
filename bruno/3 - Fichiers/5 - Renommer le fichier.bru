@@ -1,0 +1,33 @@
+meta {
+  name: 5 - Renommer le fichier (UPDATE)
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/files/{{fileId}}
+  body: json
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrf}}
+}
+
+body:json {
+  {
+    "name": "exemple-renomme.txt",
+    "version": {{fileVersion}}
+  }
+}
+
+script:post-response {
+  bru.setVar("fileVersion", res.getBody().version);
+}
+
+tests {
+  test("fichier renommé (200)", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().name).to.equal("exemple-renomme.txt");
+  });
+}
