@@ -7,7 +7,9 @@ info:
     courante du serveur; le client ne fournit jamais directement son entreprise.
 servers:
   - url: /api
-    description: API proxifiée vers le backend Spring Boot
+    description: API proxifiée vers le backend Spring Boot (utilisée par le frontend React)
+  - url: /api/v1
+    description: Version 1 de l'API, mêmes routes et mêmes règles (CRUD REST utilisable depuis Bruno, collection dans bruno/)
 tags:
   - name: Authentication
   - name: Companies

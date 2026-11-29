@@ -1,0 +1,18 @@
+meta {
+  name: 2 - Lire le contenu (READ)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/files/{{fileId}}/content
+  body: none
+  auth: none
+}
+
+tests {
+  test("contenu du fichier (200)", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(String(res.getBody())).to.contain("collection Bruno");
+  });
+}

@@ -1,0 +1,33 @@
+meta {
+  name: 5 - Renommer le dossier (UPDATE)
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/folders/{{folderId}}
+  body: json
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrf}}
+}
+
+body:json {
+  {
+    "name": "Dossier Bruno renommé {{$timestamp}}",
+    "version": {{folderVersion}}
+  }
+}
+
+script:post-response {
+  bru.setVar("folderVersion", res.getBody().version);
+}
+
+tests {
+  test("dossier renommé, version incrémentée (200)", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().name).to.match(/^Dossier Bruno renommé/);
+  });
+}

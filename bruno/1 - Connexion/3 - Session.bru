@@ -1,0 +1,18 @@
+meta {
+  name: 3 - Session
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/v1/auth/session
+  body: none
+  auth: none
+}
+
+tests {
+  test("session ouverte (200)", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().authenticated).to.equal(true);
+  });
+}

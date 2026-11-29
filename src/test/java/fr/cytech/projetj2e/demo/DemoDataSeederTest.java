@@ -23,6 +23,8 @@ import fr.cytech.projetj2e.dto.NodeResponse;
 import fr.cytech.projetj2e.exception.ForbiddenException;
 import fr.cytech.projetj2e.model.AccountStatus;
 import fr.cytech.projetj2e.model.User;
+import fr.cytech.projetj2e.repository.CompanyRepository;
+import fr.cytech.projetj2e.repository.FileRepository;
 import fr.cytech.projetj2e.repository.UserRepository;
 import fr.cytech.projetj2e.service.ChatService;
 import fr.cytech.projetj2e.service.CompanyStorage;
@@ -74,6 +76,12 @@ class DemoDataSeederTest {
 
     @Autowired
     private CompanyStorage storage;
+
+    @Autowired
+    private CompanyRepository companies;
+
+    @Autowired
+    private FileRepository files;
 
     @BeforeEach
     void seed() {
@@ -148,12 +156,12 @@ class DemoDataSeederTest {
         Files.delete(readme);
         assertEquals(1, seeder.seed().restoredContents());
         assertTrue(Files.readString(readme).startsWith("Bienvenue dans l'espace Finance"));
-        assertTrue(integrity.check().missing().isEmpty());
+        assertTrue(missingDemoContents().isEmpty());
     }
 
     @Test
     void integrityCheckReportsOrphanContents() throws Exception {
-        assertTrue(integrity.check().missing().isEmpty());
+        assertTrue(missingDemoContents().isEmpty());
         Path orphan = storage.getRoot().resolve("companies/999999/contenu-orphelin");
         Files.createDirectories(orphan.getParent());
         Files.writeString(orphan, "x");
@@ -166,6 +174,20 @@ class DemoDataSeederTest {
     }
 
     // ---------------------------------------------------------------- Outils
+
+    /**
+     * Contenus manquants parmi les fichiers de démo. Le bilan complet n'est pas utilisable ici : les tests
+     * d'intégration partagent la base de test, chacun avec son propre dossier de stockage.
+     */
+    private List<Long> missingDemoContents() {
+        List<Long> demoFiles = companies.findAll().stream()
+                .filter(company -> List.of(DemoDataSeeder.NOVA, DemoDataSeeder.HORIZON).contains(company.getCode()))
+                .flatMap(company -> files.findByCompany_Id(company.getId()).stream())
+                .map(fr.cytech.projetj2e.model.File::getId)
+                .toList();
+        assertEquals(11, demoFiles.size());
+        return integrity.check().missing().stream().filter(demoFiles::contains).toList();
+    }
 
     private User user(String email) {
         return users.findByEmail(email).orElseThrow();
