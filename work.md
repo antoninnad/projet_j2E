@@ -181,7 +181,7 @@ Une dépendance désigne un prérequis pour terminer et intégrer la tâche. L�
 | T45 | Déploiement frontend | Servir les assets React, l’API et le WebSocket en préservant le rendu Thymeleaf des routes /, /register, /login et /dashboard ; vérifier le point d’entrée commun | F1 | P1 | Terminé | T10, T42, T43, T44 | Application MVC/React utilisable sur l’URL de démo |
 | T46 | Données et sauvegarde | Préparer deux entreprises, comptes et documents ; documenter et vérifier restauration base/fichiers | B2 | P1 | Terminé | T36, T44 | Démo reproductible et restauration contrôlée |
 | T47 | Documentation et recette | Mettre à jour guides installation/utilisation et recueillir la validation des quatre personnes | F1 | P1 | Terminé | T45, T46 | Consignes vérifiées et checklist de livraison complétée |
-| T48 | Démonstration | Préparer le scénario complet, exécuter la recette sur l’hébergement et suivre les corrections | F2 | P1 | À faire | T45, T46 | Parcours complet présenté sans données simulées |
+| T48 | Démonstration | Préparer le scénario complet, exécuter la recette sur l’hébergement et suivre les corrections | F2 | P1 | À vérifier | T45, T46 | Parcours complet présenté sans données simulées |
 | T49 | Évolutions interface | Décrire groupes, coédition, versions, corbeille et notifications ; chiffrer avec F1 | F2 | P2 | À faire | T47, T48 | Backlog d’évolutions distinct de la démo |
 | T50 | Évolutions backend | Décrire récupération par email, quotas, antivirus et exploitation ; chiffrer avec B2 | B1 | P2 | À faire | T47, T48 | Backlog technique priorisé après livraison |
 | T51 | Suppression d’entreprise | Ajouter à la liste MVC une action confirmée réservée à l’administrateur plateforme ; supprimer les données dépendantes dans une transaction et effacer le stockage après validation | F1/B1 | P1 | Terminé | T12, T17 | L’entreprise et ses données sont supprimées sans affecter les autres entreprises |
@@ -217,6 +217,8 @@ T30 et T17 sont reliés de bout en bout aux routes réelles : `UserAdministratio
 T42 automatise dans `frontend/e2e/f1-parcours.spec.ts` le rendu Thymeleaf et ses fragments communs, la création d'entreprise isolée par l'administrateur plateforme, le cycle complet inscription → refus avant approbation → validation et affectation React → connexion par email → synthèse serveur et explorateur filtrés par niveau → édition du profil et changement de mot de passe → déconnexion → redirection d'expiration de session (`/login?expired=true`), ainsi que le contrôle sans débordement à 320 et 390 px sur les pages publiques et les écrans F1.
 
 T45 intègre dans le `Dockerfile` la copie préalable des templates Thymeleaf et l'exécution de `verify-bundle.mjs` afin que `/ui/app.css` embarque toutes les classes Tailwind serveur et client derrière Caddy (`docs/T45_DEPLOIEMENT_FRONTEND.md`). T47 consolide le guide d'installation et d'utilisation dans `README.md`, la matrice de traçabilité de la checklist et l'estimation F1 du backlog d'évolutions dans `docs/T47_RECETTE_ET_LIVRAISON.md`.
+
+T48 prépare le scénario de présentation, la répétition Docker isolée et la recette Playwright sur une origine de démo configurable. Le scénario et le bilan sont dans [le guide de démonstration](docs/T48_DEMONSTRATION.md). La validation sur l'hébergement de l'équipe reste à effectuer dès qu'une URL est disponible.
 
 ### Avancement MVC des comptes
 

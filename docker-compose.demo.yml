@@ -1,0 +1,11 @@
+services:
+  app:
+    environment:
+      APP_DEMO_ENABLED: "true"
+    ports: !reset []
+
+  proxy:
+    environment:
+      PUBLIC_DOMAIN: localhost
+    ports: !override
+      - "127.0.0.1:${DEMO_HTTPS_PORT:-8443}:443"
