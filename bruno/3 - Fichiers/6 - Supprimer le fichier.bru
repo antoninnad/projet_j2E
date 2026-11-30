@@ -1,0 +1,21 @@
+meta {
+  name: 6 - Supprimer le fichier (DELETE)
+  type: http
+  seq: 6
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/files/{{fileId}}?version={{fileVersion}}
+  body: none
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrf}}
+}
+
+tests {
+  test("fichier supprimé (204)", function() {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

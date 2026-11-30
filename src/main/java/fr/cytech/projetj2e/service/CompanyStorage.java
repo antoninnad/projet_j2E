@@ -3,11 +3,14 @@ package fr.cytech.projetj2e.service;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -130,6 +133,27 @@ public class CompanyStorage {
         }
     }
 
+    /** Supprime le répertoire privé d'une entreprise après la suppression validée en base. */
+    public void deleteCompanyAfterCommit(Long companyId) {
+        Path companiesRoot = root.resolve(COMPANIES_DIR).normalize();
+        Path directory = companiesRoot.resolve(String.valueOf(companyId)).normalize();
+        if (companyId == null || companyId <= 0 || !directory.startsWith(companiesRoot)
+                || directory.equals(companiesRoot)) {
+            throw new IllegalArgumentException("L'identifiant de l'entreprise est invalide.");
+        }
+
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    deleteDirectory(directory);
+                }
+            });
+        } else {
+            deleteDirectory(directory);
+        }
+    }
+
     private void deleteOnRollback(Path path) {
         if (!TransactionSynchronizationManager.isSynchronizationActive()) {
             return;
@@ -151,6 +175,25 @@ public class CompanyStorage {
             } catch (IOException exception) {
                 LOG.warn("Contenu non supprimé du stockage : {}", root.relativize(path), exception);
             }
+        }
+    }
+
+    private void deleteDirectory(Path directory) {
+        if (!Files.exists(directory, LinkOption.NOFOLLOW_LINKS)) {
+            return;
+        }
+        try (Stream<Path> paths = Files.walk(directory)) {
+            paths.sorted(Comparator.reverseOrder()).forEach(path -> {
+                try {
+                    Files.deleteIfExists(path);
+                } catch (IOException exception) {
+                    LOG.warn("Répertoire d'entreprise non supprimé du stockage : {}",
+                            root.relativize(path), exception);
+                }
+            });
+        } catch (IOException exception) {
+            LOG.warn("Répertoire d'entreprise non parcouru dans le stockage : {}",
+                    root.relativize(directory), exception);
         }
     }
 

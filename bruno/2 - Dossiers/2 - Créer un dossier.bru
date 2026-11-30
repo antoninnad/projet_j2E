@@ -1,0 +1,34 @@
+meta {
+  name: 2 - Créer un dossier (CREATE)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/folders
+  body: json
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrf}}
+}
+
+body:json {
+  {
+    "parentId": {{rootId}},
+    "name": "Dossier Bruno {{$timestamp}}"
+  }
+}
+
+script:post-response {
+  bru.setVar("folderId", res.getBody().id);
+  bru.setVar("folderVersion", res.getBody().version);
+}
+
+tests {
+  test("dossier créé (201)", function() {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody().kind).to.equal("folder");
+  });
+}

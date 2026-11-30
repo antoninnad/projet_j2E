@@ -28,6 +28,7 @@ import fr.cytech.projetj2e.repository.MembershipRepository;
 import fr.cytech.projetj2e.repository.NodeRepository;
 import fr.cytech.projetj2e.repository.UserRepository;
 import fr.cytech.projetj2e.service.PlatformAdministrationService;
+import fr.cytech.projetj2e.service.PlatformCompanyDeletionService;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -53,6 +54,7 @@ public class AdminDashboardController {
     private final CompanyRepository companyRepository;
     private final MembershipRepository membershipRepository;
     private final PlatformAdministrationService platformAdministration;
+    private final PlatformCompanyDeletionService companyDeletion;
 
     public AdminDashboardController(UserRepository userRepository,
                                     NodeRepository nodeRepository,
@@ -60,7 +62,8 @@ public class AdminDashboardController {
                                     DepartmentRepository departmentRepository,
                                     CompanyRepository companyRepository,
                                     MembershipRepository membershipRepository,
-                                    PlatformAdministrationService platformAdministration) {
+                                    PlatformAdministrationService platformAdministration,
+                                    PlatformCompanyDeletionService companyDeletion) {
         this.userRepository = userRepository;
         this.nodeRepository = nodeRepository;
         this.fileRepository = fileRepository;
@@ -68,6 +71,7 @@ public class AdminDashboardController {
         this.companyRepository = companyRepository;
         this.membershipRepository = membershipRepository;
         this.platformAdministration = platformAdministration;
+        this.companyDeletion = companyDeletion;
     }
 
     @GetMapping("/listUsers")
@@ -91,6 +95,22 @@ public class AdminDashboardController {
         model.addAttribute("statuses", AccountStatus.values());
         model.addAttribute("roles", UserRole.values());
         return "admin-dashboard-listCompanies";
+    }
+
+    @PostMapping("/companies/{id}/delete")
+    public String deleteCompany(@PathVariable Long id,
+                                HttpSession session,
+                                RedirectAttributes redirect) {
+        if (!isAdmin(session)) {
+            return "redirect:/adminLogin";
+        }
+        try {
+            companyDeletion.delete(id);
+            redirect.addFlashAttribute("notice", "L'entreprise et toutes ses données ont été supprimées.");
+        } catch (RuntimeException exception) {
+            redirect.addFlashAttribute("error", exception.getMessage());
+        }
+        return "redirect:/admin/dashboard/listCompanies";
     }
 
     @PostMapping("/users/{id}/role")

@@ -12,6 +12,7 @@ Chaque entreprise est strictement isolée : comptes, départements, documents, p
 - [Démarrage rapide (H2 et PostgreSQL)](#démarrage-rapide-h2-et-postgresql)
 - [Déploiement conteneurisé (Docker Compose & Caddy)](#déploiement-conteneurisé-docker-compose--caddy)
 - [Comptes de démonstration et sauvegarde](#comptes-de-démonstration-et-sauvegarde)
+- [API REST v1 et Bruno](#api-rest-v1-et-bruno)
 - [Architecture MVC, API REST et WebSocket](#architecture-mvc-api-rest-et-websocket)
 - [Modèle de données et matrice des permissions](#modèle-de-données-et-matrice-des-permissions)
 - [Guide d'utilisation par module](#guide-dutilisation-par-module)
@@ -80,7 +81,8 @@ cp .env.example .env
 docker compose -f docker-compose.postgres.yml up -d --build
 ```
 
-- **Point d'entrée commun (`T44` / `T45`)** : Caddy publie l'application en HTTPS (`https://localhost` ou `https://$PUBLIC_DOMAIN`) et relaie vers `app:8080` les pages Thymeleaf (`/`, `/login`, `/register`, `/dashboard`), les assets compilés `/ui/*`, l'API JSON `/api/*` et le WebSocket `/ws/chat`.
+- **Point d'entrée commun (`T44` / `T45`)** : Caddy publie l'application en HTTPS (`https://localhost` ou `https://$PUBLIC_DOMAIN`) et relaie vers `app:8080` les pages Thymeleaf (`/`, `/login`, `/register`, `/dashboard`), les assets compilés `/ui/*`, l'API JSON `/api/*` (et `/api/v1/*`) ainsi que le WebSocket `/ws/chat`. Spring Boot accepte les en-têtes `Forwarded` du proxy.
+- **Ports configurables** : si les ports hôtes `80` ou `443` sont déjà occupés sur la machine, les redéfinir avec `HTTP_PORT`, `HTTPS_PORT` et `HTTPS_UDP_PORT` dans `.env`.
 - **Persistance & sécurité** : le mot de passe PostgreSQL est monté en secret Docker (`/run/secrets/postgres_password`), et les données survivent aux redémarrages via les volumes `projetj2e_postgres` et `projetj2e_storage`.
 - Détails complets : [docs/T45_DEPLOIEMENT_FRONTEND.md](docs/T45_DEPLOIEMENT_FRONTEND.md).
 
@@ -101,8 +103,22 @@ Avec le profil `h2`, le mot de passe commun des comptes salariés de démonstrat
 | **Horizon Logistique** (`HORIZON`) | `paul.moreau@horizon.example` | Membre | Exploitation (`L=1`) |
 | **Horizon Logistique** (`HORIZON`) | `sarah.lambert@horizon.example` | Membre | Exploitation (`L=0`) |
 
-- **Console plateforme** (`/adminLogin`) : `admin` / `admin123` (création d'entreprises et gestion globale).
+- **Console plateforme** (`/adminLogin`) : `admin` / `admin123` (création et suppression d'entreprises, gestion globale).
 - **Sauvegarde et restauration conjointes base + stockage** (`scripts/sauvegarde.sh`, `scripts/restauration.sh`) et scénario de démonstration pas à pas : [docs/T46_DONNEES_ET_SAUVEGARDE.md](docs/T46_DONNEES_ET_SAUVEGARDE.md).
+
+---
+
+## API REST v1 et Bruno
+
+Toutes les routes REST répondent aussi en `/api/v1/...` (`ApiVersionAliasFilter`), avec les mêmes règles que `/api/...` (session, jeton CSRF pour les écritures, droits). Le frontend React reste sur `/api`.
+
+La collection [Bruno](https://www.usebruno.com) du dossier `bruno/` démontre le CRUD REST complet des dossiers et des fichiers avec les comptes de démonstration :
+
+1. Démarrer l'application (`./mvnw spring-boot:run -Dspring-boot.run.profiles=h2`) ;
+2. Dans Bruno : *Open Collection*, choisir le dossier `bruno/`, puis l'environnement `local` ;
+3. Lancer la collection (*Run*) : connexion (session et jeton CSRF récupérés automatiquement), création, lecture, listage, renommage et suppression de dossier ; import, lecture, enregistrement (avec contrôle de version et conflit `409`), renommage et suppression de fichier ; recherche, activité et refus sans jeton CSRF.
+
+En ligne de commande : `npx @usebruno/cli run --env local -r` depuis `bruno/`.
 
 ---
 

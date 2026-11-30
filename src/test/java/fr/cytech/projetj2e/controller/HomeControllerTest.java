@@ -1,6 +1,7 @@
 package fr.cytech.projetj2e.controller;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.mockito.Mockito.times;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -38,6 +39,7 @@ import fr.cytech.projetj2e.model.User;
 import fr.cytech.projetj2e.model.UserRole;
 import fr.cytech.projetj2e.exception.InactiveAccountException;
 import fr.cytech.projetj2e.service.ExplorationService;
+import fr.cytech.projetj2e.service.PlatformCompanyDeletionService;
 import fr.cytech.projetj2e.service.SessionIdentityService;
 
 import java.util.Optional;
@@ -86,6 +88,9 @@ class HomeControllerTest {
 
     @MockitoBean
     private fr.cytech.projetj2e.service.PlatformAdministrationService platformAdministrationService;
+
+    @MockitoBean
+    private PlatformCompanyDeletionService companyDeletionService;
 
     @MockitoBean
     private fr.cytech.projetj2e.service.UserAdministrationService userAdministrationService;
@@ -232,6 +237,43 @@ class HomeControllerTest {
                 .andExpect(jsonPath("$.company.id").value(7))
                 .andExpect(jsonPath("$.admin.role").value("COMPANY_ADMIN"))
                 .andExpect(jsonPath("$.admin.companyId").value(7));
+    }
+
+    @Test
+    void globalAdminCanDeleteCompanyAndAnonymousCannot() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute("adminId", 5L);
+
+        mockMvc.perform(post("/admin/dashboard/companies/7/delete")
+                        .session(session)
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/dashboard/listCompanies"));
+        verify(companyDeletionService).delete(7L);
+
+        mockMvc.perform(post("/admin/dashboard/companies/7/delete").with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/adminLogin"));
+        mockMvc.perform(post("/admin/dashboard/companies/7/delete").with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/adminLogin"));
+        verify(companyDeletionService, times(1)).delete(7L);
+    }
+
+    @Test
+    void companyListShowsTheConfirmedDeleteAction() throws Exception {
+        Company company = new Company("Entreprise à supprimer", "DEL");
+        company.setId(7L);
+        when(companyRepository.findAll()).thenReturn(List.of(company));
+        when(userRepository.findByCompany(company)).thenReturn(List.of());
+        when(departmentRepository.findByCompany(company)).thenReturn(List.of());
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute("adminId", 5L);
+
+        mockMvc.perform(get("/admin/dashboard/listCompanies").session(session))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Supprimer l’entreprise")))
+                .andExpect(content().string(containsString("/admin/dashboard/companies/7/delete")));
     }
 
     @Test

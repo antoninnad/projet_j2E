@@ -1,0 +1,13 @@
+docs {
+  # API REST v1 du projet J2EE
+
+  CRUD REST en `/api/v1` (dossiers et fichiers) sur l'application démarrée en profil h2,
+  avec les comptes de démonstration (docs/T46_DONNEES_ET_SAUVEGARDE.md).
+
+  **Lancer les dossiers dans l'ordre** (« Run » sur la collection) : la connexion ouvre la session et
+  récupère le jeton CSRF, puis chaque requête réutilise les identifiants et versions des précédentes.
+
+  - Environnement `local` : http://localhost:8080, compte `camille.laurent@nova.example`.
+  - Les écritures envoient l'en-tête `X-CSRF-TOKEN` ; sans lui, le serveur répond 403.
+  - Contrat complet : `openapi.yaml` (mêmes routes en `/api` et `/api/v1`).
+}

@@ -1,0 +1,28 @@
+meta {
+  name: 2 - Se connecter
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/login
+  body: formUrlEncoded
+  auth: none
+}
+
+body:form-urlencoded {
+  _csrf: {{csrf}}
+  email: {{email}}
+  password: {{password}}
+}
+
+settings {
+  followRedirects: false
+}
+
+tests {
+  test("connexion acceptée : redirection vers /dashboard", function() {
+    expect(res.getStatus()).to.equal(302);
+    expect(String(res.getHeader("location"))).to.match(/\/dashboard$/);
+  });
+}

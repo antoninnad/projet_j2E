@@ -1,0 +1,34 @@
+meta {
+  name: 3 - Enregistrer le texte (UPDATE, avec version)
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{baseUrl}}/api/v1/files/{{fileId}}/content
+  body: json
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrf}}
+}
+
+body:json {
+  {
+    "content": "Contenu modifié depuis Bruno.",
+    "version": {{fileVersion}}
+  }
+}
+
+script:post-response {
+  bru.setVar("staleVersion", bru.getVar("fileVersion"));
+  bru.setVar("fileVersion", res.getBody().version);
+}
+
+tests {
+  test("texte enregistré, nouvelle version (200)", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().version).to.be.above(bru.getVar("staleVersion"));
+  });
+}

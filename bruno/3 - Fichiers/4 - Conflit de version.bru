@@ -1,0 +1,29 @@
+meta {
+  name: 4 - Conflit de version (pas d'écrasement silencieux)
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/api/v1/files/{{fileId}}/content
+  body: json
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrf}}
+}
+
+body:json {
+  {
+    "content": "Tentative avec une version périmée.",
+    "version": {{staleVersion}}
+  }
+}
+
+tests {
+  test("version périmée refusée (409)", function() {
+    expect(res.getStatus()).to.equal(409);
+    expect(res.getBody().code).to.equal("CONFLICT");
+  });
+}

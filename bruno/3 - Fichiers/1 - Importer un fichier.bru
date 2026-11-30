@@ -1,0 +1,32 @@
+meta {
+  name: 1 - Importer un fichier (CREATE, multipart)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/folders/{{folderId}}/files
+  body: multipartForm
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrf}}
+}
+
+body:multipart-form {
+  file: @file(data/exemple.txt)
+}
+
+script:post-response {
+  bru.setVar("fileId", res.getBody().id);
+  bru.setVar("fileVersion", res.getBody().version);
+}
+
+tests {
+  test("fichier importé (201), sans chemin de stockage", function() {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody().kind).to.equal("file");
+    expect(res.getBody()).to.not.have.property("storagePath");
+  });
+}
