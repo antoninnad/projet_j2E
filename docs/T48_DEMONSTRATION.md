@@ -29,7 +29,7 @@ docker compose -p lagui-t48-recette \
 ```
 
 Cette configuration publie le proxy uniquement sur la boucle locale et charge les données de démo sur des volumes dédiés au projet Compose. L'application est accessible sur [https://localhost:8443](https://localhost:8443). Caddy signe ce certificat avec son autorité locale.
-Si le port 8443 est déjà utilisé, définir `DEMO_HTTPS_PORT=8444` avant de lancer Compose et adapter l'URL de recette.
+Si le port 8443 est déjà utilisé, exécuter `export DEMO_HTTPS_PORT=8444` avant de lancer Compose et adapter l'URL de recette.
 
 Pour lancer la recette navigateur, installer Chromium une fois puis indiquer l'origine de l'instance.
 
@@ -40,9 +40,9 @@ npx playwright install --only-shell chromium
 T48_DEMO_URL=https://localhost:8443 npx playwright test
 ```
 
-Sur l'hébergement de l'équipe, remplacer l'origine locale par l'URL HTTPS de démo. La recette crée des fichiers de test, modifie des seuils et envoie des messages avec les comptes fictifs. Lancer les tests sur une instance réservée à cette démonstration. Playwright conserve les traces et captures d'échec dans `frontend/test-results/deployed/` pour le déploiement et `frontend/test-results/local/` pour H2.
+Sur l'hébergement de l'équipe, utiliser une instance de recette qui contient les comptes et documents T46. Remplacer l'origine locale par l'URL HTTPS de cette instance. La recette crée des fichiers de test, modifie des seuils et envoie des messages avec les comptes fictifs.
 
-Pour arrêter la répétition locale, revenir à la racine et lancer cette commande.
+Pour arrêter la répétition locale, revenir à la racine dans le shell où `POSTGRES_PASSWORD` a été exporté et lancer cette commande.
 
 ```bash
 docker compose -p lagui-t48-recette \
@@ -53,6 +53,8 @@ docker compose -p lagui-t48-recette \
 
 | Environnement | Résultat |
 |---|---|
-| Docker Compose local, PostgreSQL 16 et Caddy HTTPS | 7 scénarios Chromium réussis le 30 novembre 2026. Vérification du certificat avec l'autorité locale de Caddy et contrôle du stockage au démarrage (11 fichiers de démo sans contenu manquant). |
+| Docker Compose local, PostgreSQL 16 et Caddy HTTPS | 7 scénarios Chromium réussis le 30 novembre 2026, puis confirmés après fusion sur `dev` (`a737c4f`) sur une instance neuve. Certificat vérifié avec l'autorité locale de Caddy et 11 contenus de démo présents au contrôle du stockage initial. |
 | Suite locale H2 | 11 scénarios Chromium réussis le 30 novembre 2026. |
 | Hébergement public de l'équipe | URL indisponible. Recette à rejouer sur cette instance dès qu'elle est accessible. |
+
+Après la recette hébergée, relever la date, l'origine HTTPS, le commit déployé et le résultat des sept scénarios. En cas d'échec, conserver les traces et captures de `frontend/test-results/deployed/`, consigner la correction, puis relancer la suite. Passer T48 à **Terminé** dans `work.md` après validation sur cet hébergement.

@@ -182,7 +182,7 @@ Une dépendance désigne un prérequis pour terminer et intégrer la tâche. L�
 | T46 | Données et sauvegarde | Préparer deux entreprises, comptes et documents ; documenter et vérifier restauration base/fichiers | B2 | P1 | Terminé | T36, T44 | Démo reproductible et restauration contrôlée |
 | T47 | Documentation et recette | Mettre à jour guides installation/utilisation et recueillir la validation des quatre personnes | F1 | P1 | Terminé | T45, T46 | Consignes vérifiées et checklist de livraison complétée |
 | T48 | Démonstration | Préparer le scénario complet, exécuter la recette sur l’hébergement et suivre les corrections | F2 | P1 | À vérifier | T45, T46 | Parcours complet présenté sans données simulées |
-| T49 | Évolutions interface | Décrire groupes, coédition, versions, corbeille et notifications ; chiffrer avec F1 | F2 | P2 | À faire | T47, T48 | Backlog d’évolutions distinct de la démo |
+| T49 | Évolutions interface | Décrire groupes, coédition, versions, corbeille et notifications ; chiffrer avec F1 | F2 | P2 | Terminé | T47, T48 | Backlog d’évolutions distinct de la démo |
 | T50 | Évolutions backend | Décrire récupération par email, quotas, antivirus et exploitation ; chiffrer avec B2 | B1 | P2 | À faire | T47, T48 | Backlog technique priorisé après livraison |
 | T51 | Suppression d’entreprise | Ajouter à la liste MVC une action confirmée réservée à l’administrateur plateforme ; supprimer les données dépendantes dans une transaction et effacer le stockage après validation | F1/B1 | P1 | Terminé | T12, T17 | L’entreprise et ses données sont supprimées sans affecter les autres entreprises |
 
@@ -219,6 +219,8 @@ T42 automatise dans `frontend/e2e/f1-parcours.spec.ts` le rendu Thymeleaf et ses
 T45 intègre dans le `Dockerfile` la copie préalable des templates Thymeleaf et l'exécution de `verify-bundle.mjs` afin que `/ui/app.css` embarque toutes les classes Tailwind serveur et client derrière Caddy (`docs/T45_DEPLOIEMENT_FRONTEND.md`). T47 consolide le guide d'installation et d'utilisation dans `README.md`, la matrice de traçabilité de la checklist et l'estimation F1 du backlog d'évolutions dans `docs/T47_RECETTE_ET_LIVRAISON.md`.
 
 T48 prépare le scénario de présentation, la répétition Docker isolée et la recette Playwright sur une origine de démo configurable. Le scénario et le bilan sont dans [le guide de démonstration](docs/T48_DEMONSTRATION.md). La validation sur l'hébergement de l'équipe reste à effectuer dès qu'une URL est disponible.
+
+T49 livre le [backlog interface post-démo](docs/T49_EVOLUTIONS_INTERFACE.md). Il reprend le chiffrage F1 de T47, détaille les cinq parcours et leurs critères de recette, et indique les dépendances backend. Le total est de 14,5 jours-personne frontend. Le développement des évolutions se planifie après la démo.
 
 ### Avancement MVC des comptes
 
