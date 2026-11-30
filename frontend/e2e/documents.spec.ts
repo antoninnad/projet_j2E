@@ -88,9 +88,9 @@ test("préserve le brouillon lorsque deux onglets enregistrent la même version"
   await expect(preview(page)).toHaveText(draftText)
 })
 
-test("gère le niveau d'accès et les contributeurs selon le compte", async ({ page, browser, baseURL }) => {
+test("gère le niveau d'accès et les contributeurs selon le compte", async ({ page, browser, baseURL, ignoreHTTPSErrors }) => {
   const filename = `partage-${randomUUID()}.txt`
-  const member = await browser.newPage({ baseURL })
+  const member = await browser.newPage({ baseURL, ignoreHTTPSErrors })
   try {
     await signIn(page, HUGO)
     await uploadText(page, filename, "Document de partage.")

@@ -172,6 +172,8 @@ Sur `/dashboard`, la barre latérale rétractable donne accès aux 5 modules mé
 
 ## Tests automatisés et intégration continue
 
+Le [scénario de démonstration T48](docs/T48_DEMONSTRATION.md) décrit les parcours à présenter et la recette derrière Caddy.
+
 ```bash
 # 1. Tests unitaires et d'intégration Backend (H2 + PostgreSQL en CI)
 ./mvnw test

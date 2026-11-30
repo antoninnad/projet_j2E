@@ -14,8 +14,10 @@ async function sendMessage(page: Page, content: string) {
   await expect(messages(page).getByText(content, { exact: true })).toHaveCount(1)
 }
 
-test("deux comptes reçoivent les messages, les non-lus et le rattrapage après coupure", async ({ page, browser, baseURL }) => {
-  const recipient = await browser.newContext({ baseURL })
+test("deux comptes reçoivent les messages, les non-lus et le rattrapage après coupure", async ({
+  page, browser, baseURL, ignoreHTTPSErrors,
+}) => {
+  const recipient = await browser.newContext({ baseURL, ignoreHTTPSErrors })
   try {
     const hugo = await recipient.newPage()
     let socket: WebSocketRoute | undefined

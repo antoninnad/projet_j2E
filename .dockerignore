@@ -6,5 +6,7 @@ target
 frontend/node_modules
 frontend/coverage
 frontend/dist
+frontend/test-results
+.worktrees
 data
 storage
