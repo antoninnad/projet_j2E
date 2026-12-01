@@ -39,13 +39,17 @@ public interface NodeRepository extends JpaRepository<Node, Long> {
     @Query(value = """
             select n from Node n
             where n.parent = :parent
-              and (:admin = true or n.minAccessLevel <= :level)
+              and (:admin = true
+                   or n.minAccessLevel >= :level
+                   or exists (select c.id from n.contributors c where c.id = :userId))
             order by case when type(n) = Folder then 0 else 1 end, lower(n.name), n.id
             """,
             countQuery = """
             select count(n) from Node n
             where n.parent = :parent
-              and (:admin = true or n.minAccessLevel <= :level)
+              and (:admin = true
+                   or n.minAccessLevel >= :level
+                   or exists (select c.id from n.contributors c where c.id = :userId))
             """)
     Page<Node> findVisibleChildren(@Param("parent") Folder parent, @Param("level") int level,
                                    @Param("userId") Long userId, @Param("admin") boolean admin, Pageable pageable);

@@ -1,5 +1,6 @@
 package fr.cytech.projetj2e.service;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,13 +22,23 @@ public class PlatformAdministrationService {
     private final UserRepository users;
     private final DepartmentRepository departments;
     private final MembershipRepository memberships;
+    private final FolderService folderService;
 
     public PlatformAdministrationService(UserRepository users,
                                          DepartmentRepository departments,
                                          MembershipRepository memberships) {
+        this(users, departments, memberships, null);
+    }
+
+    @Autowired
+    public PlatformAdministrationService(UserRepository users,
+                                         DepartmentRepository departments,
+                                         MembershipRepository memberships,
+                                         FolderService folderService) {
         this.users = users;
         this.departments = departments;
         this.memberships = memberships;
+        this.folderService = folderService;
     }
 
     public User setCompanyAdminRole(Long userId, boolean companyAdmin) {
@@ -61,6 +72,9 @@ public class PlatformAdministrationService {
         Membership saved = memberships.save(membership);
         department.addMembership(saved);
         user.addMembership(saved);
+        if (folderService != null) {
+            folderService.ensureDepartmentRootAllows(department, accessLevel);
+        }
         return saved;
     }
 

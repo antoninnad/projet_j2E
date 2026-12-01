@@ -90,18 +90,24 @@ class FolderManagementServiceTest {
         em.persist(new Membership(alice, finance, 1));
         em.persist(new Membership(bob, finance, 3));
 
-        financeRoot = em.persist(Folder.createRoot(admin, finance));
-        rhRoot = em.persist(Folder.createRoot(admin, rh));
-        ventesRoot = em.persist(Folder.createRoot(mallory, ventes));
+        financeRoot = Folder.createRoot(admin, finance);
+        financeRoot.setMinAccessLevel(3);
+        em.persist(financeRoot);
+        rhRoot = Folder.createRoot(admin, rh);
+        rhRoot.setMinAccessLevel(3);
+        em.persist(rhRoot);
+        ventesRoot = Folder.createRoot(mallory, ventes);
+        ventesRoot.setMinAccessLevel(3);
+        em.persist(ventesRoot);
 
         archives = em.persist(new Folder(admin, "Archives", financeRoot));
-        archivedFile = em.persist(file(admin, "old.txt", archives, 0));
+        archivedFile = em.persist(file(admin, "old.txt", archives, 3));
         budget = new Folder(admin, "Budget", financeRoot);
         budget.setMinAccessLevel(1);
         em.persist(budget);
         plan = em.persist(file(alice, "plan.xlsx", budget, 1));
-        aTxt = em.persist(file(admin, "a.txt", financeRoot, 0));
-        rootOld = em.persist(file(admin, "old.txt", financeRoot, 0));
+        aTxt = em.persist(file(admin, "a.txt", financeRoot, 3));
+        rootOld = em.persist(file(admin, "old.txt", financeRoot, 3));
         em.flush();
     }
 
@@ -115,7 +121,7 @@ class FolderManagementServiceTest {
         assertEquals("folder", created.kind());
         assertEquals(financeRoot.getId(), created.parentId());
         assertEquals(alice.getId(), created.owner().id());
-        assertEquals(0, created.minAccessLevel());
+        assertEquals(3, created.minAccessLevel());
         assertTrue(created.permissions().manage());
         assertNotNull(reload(Folder.class, created.id()));
     }
@@ -234,9 +240,9 @@ class FolderManagementServiceTest {
 
     @Test
     void refusesDeletionWhenTheSubtreeContainsProtectedElements() {
-        // Alice possède « Mixte », mais un fichier de seuil 2 y a été rangé : elle ne peut pas tout supprimer.
+        // Alice (niveau 1) possède « Mixte », mais un fichier de seuil 1 appartenant à l'admin y a été rangé : elle ne peut pas le supprimer.
         Folder mixed = em.persist(new Folder(alice, "Mixte", financeRoot));
-        File secret = em.persist(file(admin, "secret.pdf", mixed, 2));
+        File secret = em.persist(file(admin, "secret.pdf", mixed, 1));
 
         assertThrows(ForbiddenException.class, () -> service.deleteFolder(alice, mixed.getId(), null));
         em.flush();

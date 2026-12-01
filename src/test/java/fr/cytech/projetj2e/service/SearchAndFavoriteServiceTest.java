@@ -93,9 +93,15 @@ class SearchAndFavoriteServiceTest {
         aliceInFinance = em.persist(new Membership(alice, finance, 1));
         em.persist(new Membership(bob, finance, 3));
 
-        Folder financeRoot = em.persist(Folder.createRoot(ada, finance));
-        Folder rhRoot = em.persist(Folder.createRoot(ada, rh));
-        Folder ventesRoot = em.persist(Folder.createRoot(mallory, ventes));
+        Folder financeRoot = Folder.createRoot(ada, finance);
+        financeRoot.setMinAccessLevel(3);
+        em.persist(financeRoot);
+        Folder rhRoot = Folder.createRoot(ada, rh);
+        rhRoot.setMinAccessLevel(3);
+        em.persist(rhRoot);
+        Folder ventesRoot = Folder.createRoot(mallory, ventes);
+        ventesRoot.setMinAccessLevel(3);
+        em.persist(ventesRoot);
         budget2026 = new Folder(ada, "Budget 2026", financeRoot);
         budget2026.setMinAccessLevel(1);
         em.persist(budget2026);
@@ -194,7 +200,7 @@ class SearchAndFavoriteServiceTest {
     void aFavoriteGivesNoRightAndHidesWhileAccessIsRemoved() {
         favorites.add(alice, budget2026.getId());
 
-        aliceInFinance.setAccessLevel(0);
+        aliceInFinance.setAccessLevel(2);
         em.flush();
         assertEquals(0, favorites.list(alice, 0, 20).page().totalElements());
         assertThrows(ResourceNotFoundException.class, () -> favorites.add(alice, budget2026.getId()));

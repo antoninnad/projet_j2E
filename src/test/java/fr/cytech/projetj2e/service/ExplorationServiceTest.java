@@ -86,7 +86,9 @@ class ExplorationServiceTest {
         financeRoot = em.persist(Folder.createRoot(admin, finance));
         Folder rhRoot = em.persist(Folder.createRoot(admin, rh));
         rhRoot.setMinAccessLevel(3);
-        em.persist(Folder.createRoot(mallory, ventes));
+        Folder ventesRoot = Folder.createRoot(mallory, ventes);
+        ventesRoot.setMinAccessLevel(5);
+        em.persist(ventesRoot);
         financeRoot.setMinAccessLevel(3);
 
         em.persist(new Folder(admin, "Archives", financeRoot));
@@ -96,7 +98,7 @@ class ExplorationServiceTest {
         plan = em.persist(file(alice, "plan.xlsx", budget, 1));
         em.persist(file(admin, "z.txt", financeRoot, 3));
         em.persist(file(admin, "a.txt", financeRoot, 3));
-        secret = em.persist(file(admin, "secret.pdf", financeRoot, 1));
+        secret = em.persist(file(admin, "secret.pdf", financeRoot, 0));
         em.flush();
     }
 

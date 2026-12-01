@@ -118,7 +118,7 @@ class ActivityServiceTest {
         List<ActivityResponse> history = activity.nodeHistory(ada, archives.id(), 0, 20).items();
         assertEquals(List.of("THRESHOLD_CHANGED", "CONTRIBUTOR_ADDED", "FOLDER_CREATED"),
                 history.stream().map(ActivityResponse::action).toList());
-        assertEquals("« 0 » → « 1 »", history.get(0).details());
+        assertEquals("« 3 » → « 1 »", history.get(0).details());
         assertEquals(bob.getId(), history.get(1).targetUserId());
         assertEquals("Prénom bob", history.get(1).targetUserName());
     }

@@ -149,12 +149,12 @@ test("parcours complet : inscription, refus avant approbation, validation et aff
       adminPage.getByRole("row", { name: new RegExp(`Marc Leroy.*${username}.*Actif`) }),
     ).toBeVisible()
 
-    // Affectation au département Finance au niveau L = 0
+    // Affectation au département Finance au niveau restreint L = 3
     await adminPage.getByRole("button", { name: "Finance", exact: true }).click()
     await adminPage
       .getByLabel("Affecter un membre actif")
       .selectOption({ label: `Marc Leroy (@${username})` })
-    await adminPage.locator("#assign-member-level").fill("0")
+    await adminPage.locator("#assign-member-level").fill("3")
     await adminPage.getByRole("button", { name: "Affecter" }).click()
     await expect(
       adminPage

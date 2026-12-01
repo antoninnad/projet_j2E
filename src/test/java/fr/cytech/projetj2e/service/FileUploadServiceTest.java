@@ -81,8 +81,12 @@ class FileUploadServiceTest {
         em.persist(new Membership(alice, finance, 1));
         em.persist(new Membership(bob, finance, 3));
 
-        financeRoot = em.persist(Folder.createRoot(admin, finance));
-        em.persist(Folder.createRoot(mallory, ventes));
+        financeRoot = Folder.createRoot(admin, finance);
+        financeRoot.setMinAccessLevel(3);
+        em.persist(financeRoot);
+        Folder ventesRoot = Folder.createRoot(mallory, ventes);
+        ventesRoot.setMinAccessLevel(3);
+        em.persist(ventesRoot);
         budget = new Folder(admin, "Budget", financeRoot);
         budget.setMinAccessLevel(1);
         em.persist(budget);

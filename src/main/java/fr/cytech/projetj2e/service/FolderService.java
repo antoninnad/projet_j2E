@@ -62,4 +62,18 @@ public class FolderService {
             folderRepository.save(root);
         });
     }
+
+    /** Garantit que le dossier racine du département autorise au moins le niveau L attribué à un membre (L ≤ M). */
+    @Transactional
+    public void ensureDepartmentRootAllows(Department department, int accessLevel) {
+        if (accessLevel < 1) {
+            return;
+        }
+        findDepartmentRoot(department).ifPresent(root -> {
+            if (root.getMinAccessLevel() < accessLevel) {
+                root.setMinAccessLevel(accessLevel);
+                folderRepository.save(root);
+            }
+        });
+    }
 }

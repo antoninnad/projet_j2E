@@ -247,7 +247,7 @@ export function SharingPanel({
                       <Lock aria-hidden="true" />
                       <AlertDescription>
                         Consultation seule : seuls le propriétaire (avec L ≤ M), les membres avec
-                        L &gt; M ou l&apos;administrateur d&apos;entreprise peuvent modifier le
+                        L &lt; M ou l&apos;administrateur d&apos;entreprise peuvent modifier le
                         seuil ou les contributeurs.
                       </AlertDescription>
                     </Alert>

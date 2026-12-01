@@ -53,23 +53,26 @@ class FolderTreeTest {
 
     @Test
     void childThresholdCannotBeLowerThanParent() {
+        root.setMinAccessLevel(5);
         Folder reports = new Folder(owner, "Rapports", root);
         reports.setMinAccessLevel(3);
         Folder sub = new Folder(owner, "2026", reports);
 
-        assertThrows(IllegalArgumentException.class, () -> sub.setMinAccessLevel(1));
+        assertThrows(IllegalArgumentException.class, () -> sub.setMinAccessLevel(4));
         assertThrows(IllegalArgumentException.class, () -> sub.setMinAccessLevel(-1));
-        sub.setMinAccessLevel(4);
-        assertEquals(4, sub.getMinAccessLevel());
+        sub.setMinAccessLevel(1);
+        assertEquals(1, sub.getMinAccessLevel());
     }
 
     @Test
     void folderThresholdCannotExceedAChildThreshold() {
+        root.setMinAccessLevel(5);
         Folder reports = new Folder(owner, "Rapports", root);
-        new Folder(owner, "2026", reports);
+        Folder sub = new Folder(owner, "2026", reports);
+        sub.setMinAccessLevel(3);
 
         assertThrows(IllegalArgumentException.class, () -> reports.setMinAccessLevel(1));
-        assertEquals(0, reports.getMinAccessLevel());
+        assertEquals(5, reports.getMinAccessLevel());
     }
 
     @Test
@@ -84,8 +87,9 @@ class FolderTreeTest {
 
     @Test
     void movingIntoAFolderWithHigherThresholdIsRefused() {
+        root.setMinAccessLevel(5);
         Folder secret = new Folder(owner, "Secret", root);
-        secret.setMinAccessLevel(5);
+        secret.setMinAccessLevel(1);
         Folder open = new Folder(owner, "Public", root);
 
         assertThrows(IllegalArgumentException.class, () -> secret.addChild(open));

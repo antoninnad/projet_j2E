@@ -286,9 +286,9 @@ public class DemoDataSeeder {
         documents.put("lisez-moi.txt", new Document("text/plain", DemoDocuments.text("""
                 Bienvenue dans l'espace Finance de l'Atelier Nova.
 
-                - Budget 2026 : prévisions (niveau 1 et plus).
-                - Confidentiel : salaires (niveau 2 et plus).
-                - Factures : pièces comptables, consultables par toute l'équipe Finance.
+                - Confidentiel : salaires (réservé au niveau 1).
+                - Budget 2026 : prévisions (niveaux 1 et 2).
+                - Factures : pièces comptables, consultables par toute l'équipe Finance (jusqu'au niveau 3).
                 """)));
         documents.put("budget-previsionnel.csv", new Document("text/csv", DemoDocuments.text("""
                 poste;montant

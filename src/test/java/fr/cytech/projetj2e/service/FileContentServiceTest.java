@@ -75,7 +75,9 @@ class FileContentServiceTest {
         em.persist(new Membership(alice, finance, 1));
         em.persist(new Membership(bob, finance, 3));
 
-        Folder financeRoot = em.persist(Folder.createRoot(admin, finance));
+        Folder financeRoot = Folder.createRoot(admin, finance);
+        financeRoot.setMinAccessLevel(3);
+        em.persist(financeRoot);
         budget = new Folder(admin, "Budget", financeRoot);
         budget.setMinAccessLevel(1);
         em.persist(budget);

@@ -86,12 +86,14 @@ class FileManagementServiceTest {
         em.persist(new Membership(alice, finance, 1));
         em.persist(new Membership(bob, finance, 3));
 
-        Folder financeRoot = em.persist(Folder.createRoot(admin, finance));
+        Folder financeRoot = Folder.createRoot(admin, finance);
+        financeRoot.setMinAccessLevel(3);
+        em.persist(financeRoot);
         Folder budget = new Folder(admin, "Budget", financeRoot);
         budget.setMinAccessLevel(1);
         em.persist(budget);
         note = stored(admin, "note.txt", financeRoot, "text/plain", "Version 1");
-        note.getContributors().add(bob);
+        note.addContributor(bob);
         em.persist(note);
         logo = em.persist(stored(admin, "logo.png", financeRoot, "image/png", "PNG"));
         plan = em.persist(stored(admin, "plan.txt", budget, "text/plain", "Plan"));

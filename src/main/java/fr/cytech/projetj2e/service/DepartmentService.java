@@ -85,6 +85,7 @@ public class DepartmentService {
         Membership saved = memberships.save(membership);
         department.addMembership(saved);
         member.addMembership(saved);
+        folderService.ensureDepartmentRootAllows(department, accessLevel);
         activity.department(actor, ActivityAction.MEMBER_ACCESS_SET, department, member, details);
         return saved;
     }
