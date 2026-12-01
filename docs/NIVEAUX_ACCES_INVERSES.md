@@ -24,7 +24,7 @@ Le propriétaire et les contributeurs conservent leurs droits spécifiques uniqu
 - `PermissionService` applique `L <= M`.
 - Le niveau inférieur au seuil permet les opérations de modification, suppression ou gestion selon le rôle sur l'élément.
 - `SharingService` refuse à un membre de définir un seuil inférieur à son propre niveau.
-- Les contributeurs doivent avoir `L <= M`.
+- Les contributeurs peuvent être ajoutés avec `VIEW` ou `EDIT`, indépendamment de `L <= M`.
 - Les enfants d'un dossier ne peuvent pas avoir un seuil supérieur à celui du parent.
 
 ## Persistance

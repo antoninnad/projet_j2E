@@ -113,6 +113,12 @@ class ExplorationServiceTest {
     // ---------------------------------------------------------------- Enfants
 
     @Test
+    void companyAdminSeesEveryChildRegardlessOfThreshold() {
+        assertEquals(List.of("Archives", "Budget", "a.txt", "secret.pdf", "z.txt"),
+                names(exploration.listChildren(admin, financeRoot.getId(), 0, 20).items()));
+    }
+
+    @Test
     void filtersChildrenByAccessLevelWithFoldersFirst() {
         assertEquals(List.of("Archives", "Budget", "a.txt", "z.txt"),
                 names(exploration.listChildren(alice, financeRoot.getId(), 0, 20).items()));

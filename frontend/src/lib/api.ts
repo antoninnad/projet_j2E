@@ -144,10 +144,10 @@ export function createApi(options?: ApiClientOptions) {
         json: { minAccessLevel },
         signal,
       }),
-    addNodeContributor: (nodeId: string, userId: number, signal?: AbortSignal) =>
+    addNodeContributor: (nodeId: string, userId: number, permission: "VIEW" | "EDIT" = "EDIT", signal?: AbortSignal) =>
       json<NodeSharingInfo>(`/nodes/${encodeURIComponent(nodeId)}/contributors`, {
         method: "POST",
-        json: { userId },
+        json: { userId, permission },
         signal,
       }),
     removeNodeContributor: (nodeId: string, userId: number, signal?: AbortSignal) =>

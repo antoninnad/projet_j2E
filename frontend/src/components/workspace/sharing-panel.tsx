@@ -51,6 +51,7 @@ export function SharingPanel({
   const [colleagues, setColleagues] = useState<Colleague[]>([])
   const [thresholdDraft, setThresholdDraft] = useState<string>("0")
   const [selectedUserId, setSelectedUserId] = useState<string>("")
+  const [selectedPermission, setSelectedPermission] = useState<"VIEW" | "EDIT">("EDIT")
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -123,9 +124,10 @@ export function SharingPanel({
     }
     setBusy(true)
     try {
-      const updated = await client.addNodeContributor(nodeId, userId)
+      const updated = await client.addNodeContributor(nodeId, userId, selectedPermission)
       setInfo(updated)
       setSelectedUserId("")
+      setSelectedPermission("EDIT")
       onChanged?.()
       toast.success("Contributeur ajouté")
     } catch (err) {
@@ -288,8 +290,9 @@ export function SharingPanel({
                   <Alert variant="info">
                     <Info aria-hidden="true" />
                     <AlertDescription>
-                      Ajouter un contributeur ne contourne jamais le seuil minimum M : un membre
-                      avec L &lt; M reste sans accès.
+                      Une permission « Vue uniquement » autorise la consultation malgré le seuil M.
+                      « Vue et modification » autorise aussi l&apos;édition, sans modifier le niveau
+                      d&apos;accès L du membre.
                     </AlertDescription>
                   </Alert>
 
@@ -310,6 +313,9 @@ export function SharingPanel({
                                 <span className="font-normal text-muted-foreground">
                                   (@{person.username})
                                 </span>
+                                <Badge variant="outline" className="ml-2">
+                                  {person.permission === "EDIT" ? "Vue + modification" : "Vue uniquement"}
+                                </Badge>
                               </TableCell>
                               <TableCell className="py-2 text-right">
                                 {info.canManageSharing && (
@@ -359,6 +365,20 @@ export function SharingPanel({
                               {u.firstName} {u.lastName} (@{u.username})
                             </NativeSelectOption>
                           ))}
+                        </NativeSelect>
+                      </Field>
+                      <Field className="w-44">
+                        <Label htmlFor="sharing-contributor-permission">Permission</Label>
+                        <NativeSelect
+                          id="sharing-contributor-permission"
+                          value={selectedPermission}
+                          disabled={busy}
+                          onChange={(event) =>
+                            setSelectedPermission(event.target.value as "VIEW" | "EDIT")
+                          }
+                        >
+                          <NativeSelectOption value="VIEW">Vue uniquement</NativeSelectOption>
+                          <NativeSelectOption value="EDIT">Vue + modification</NativeSelectOption>
                         </NativeSelect>
                       </Field>
                       <Button

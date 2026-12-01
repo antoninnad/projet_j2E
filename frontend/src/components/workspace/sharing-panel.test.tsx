@@ -15,7 +15,7 @@ describe("SharingPanel (T28)", () => {
     expect(await screen.findByText(/Alice Martin/i)).toBeInTheDocument()
     expect(screen.getByText("Seuil actuel M = 1")).toBeInTheDocument()
     expect(screen.getByText(/Seuil parent ≤ 1/i)).toBeInTheDocument()
-    expect(screen.getByText(/ne contourne jamais le seuil minimum M/i)).toBeInTheDocument()
+    expect(screen.getByText(/autorise la consultation malgré le seuil M/i)).toBeInTheDocument()
 
     // Tentative de dépasser le seuil du parent (2 > 1) -> refus explicite
     const thresholdInput = screen.getByLabelText("Seuil minimum (M)")
@@ -41,6 +41,9 @@ describe("SharingPanel (T28)", () => {
     // Ajoute Inès Laurent (id = 5)
     fireEvent.change(screen.getByLabelText("Ajouter un contributeur"), {
       target: { value: "5" },
+    })
+    fireEvent.change(screen.getByLabelText("Permission"), {
+      target: { value: "VIEW" },
     })
     await user.click(screen.getByRole("button", { name: "Ajouter" }))
 

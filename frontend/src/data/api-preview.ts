@@ -16,6 +16,7 @@ import type {
   Profile,
   SessionResponse,
   SharingPerson,
+  SharingContributor,
   UpdateProfileRequest,
   UpdateUserRequest,
   User,
@@ -102,6 +103,10 @@ function toSharingPerson(user: User): SharingPerson {
   }
 }
 
+function toSharingContributor(user: User, permission: "VIEW" | "EDIT" = "EDIT"): SharingContributor {
+  return { ...toSharingPerson(user), permission }
+}
+
 function error(status: number, code: string, message: string, errors?: Record<string, string>): Response {
   return Response.json({ code, message, ...(errors ? { errors } : {}) } satisfies ErrorResponse, { status })
 }
@@ -154,7 +159,7 @@ export function createPreviewApi() {
         actorAccessLevel: 4,
         isCompanyAdmin: true,
         canManageSharing: true,
-        contributors: [toSharingPerson(initialColleagues[0]), toSharingPerson(initialColleagues[1])],
+        contributors: [toSharingContributor(initialColleagues[0], "EDIT"), toSharingContributor(initialColleagues[1], "VIEW")],
       },
     ],
     [
@@ -169,7 +174,7 @@ export function createPreviewApi() {
         actorAccessLevel: 4,
         isCompanyAdmin: true,
         canManageSharing: true,
-        contributors: [toSharingPerson(initialColleagues[0])],
+        contributors: [toSharingContributor(initialColleagues[0], "EDIT")],
       },
     ],
   ])
@@ -776,10 +781,11 @@ export function createPreviewApi() {
       if (method === "POST" && addContributorMatch) {
         const nodeId = decodeURIComponent(addContributorMatch[1])
         const current = getOrCreateNodeSharing(nodeId)
+        const payload = (typeof body === "string" ? JSON.parse(body) : {}) as { userId?: number; permission?: "VIEW" | "EDIT" }
+        const permission = payload.permission === "VIEW" ? "VIEW" : "EDIT"
         if (!current.canManageSharing) {
           return error(403, "FORBIDDEN", "Vous n'avez pas le droit de gérer les contributeurs de cet élément.")
         }
-        const payload = (typeof body === "string" ? JSON.parse(body) : {}) as { userId?: number }
         const candidate = payload.userId ? users.get(Number(payload.userId)) : undefined
         if (!candidate || candidate.companyId !== admin.companyId || candidate.status !== "ACTIVE") {
           return error(404, "NOT_FOUND", "Membre actif introuvable dans votre entreprise.")
@@ -792,7 +798,7 @@ export function createPreviewApi() {
         }
         const updated: NodeSharingInfo = {
           ...current,
-          contributors: [...current.contributors, toSharingPerson(candidate)],
+          contributors: [...current.contributors, toSharingContributor(candidate, permission)],
         }
         sharingByNode.set(nodeId, updated)
         recordSharingActivity("CONTRIBUTOR_ADDED", "RIGHTS", "a ajouté un contributeur à", updated, {

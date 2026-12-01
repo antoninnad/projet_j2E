@@ -7,6 +7,7 @@ import java.util.List;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -87,7 +88,8 @@ public class ExplorationService {
                     continue;
                 }
                 folderRepository.findByDepartmentAndParentIsNull(department)
-                        .filter(root -> membership.getAccessLevel() <= root.getMinAccessLevel())
+                        .filter(root -> membership.getAccessLevel() <= root.getMinAccessLevel()
+                                || root.getContributors().contains(actor))
                         .ifPresent(roots::add);
             }
         }
@@ -102,8 +104,28 @@ public class ExplorationService {
         validatePage(page, size);
         Folder folder = isolation.requireFolder(actor, folderId);
         int level = levelIn(actor, folder.getDepartment());
-        requireVisible(level, folder);
-        Page<Node> children = nodeRepository.findVisibleChildren(folder, level, PageRequest.of(page, size));
+        requireVisible(level, actor, folder);
+        List<Node> allChildren = new ArrayList<>();
+        allChildren.addAll(folderRepository.findByParent(folder));
+        allChildren.addAll(fileRepository.findByParent(folder));
+        List<Node> visible = allChildren.stream()
+                .filter(child -> isCompanyAdmin(actor)
+                        || child.getContributors().contains(actor)
+                        || level >= 0 && level <= child.getMinAccessLevel())
+                .sorted(Comparator
+                        .comparing((Node child) -> child instanceof Folder ? 0 : 1)
+                        .thenComparing(child -> child.getName().toLowerCase())
+                        .thenComparing(Node::getId))
+                .toList();
+        int from = page * size;
+        int to = Math.min(from + size, visible.size());
+        List<Node> pageItems = from >= visible.size()
+                ? List.of()
+                : visible.subList(from, to);
+        Page<Node> children = new PageImpl<>(
+                pageItems,
+                PageRequest.of(page, size),
+                visible.size());
         List<NodeResponse> items = mapper.toResponses(actor, children.getContent());
         return new PageResponse<>(items, PageResponse.from(children, child -> child).page());
     }
@@ -111,7 +133,7 @@ public class ExplorationService {
     /** Métadonnées d'un élément visible et fil d'Ariane de ses parents. */
     public NodeDetailResponse getNode(User actor, Long nodeId) {
         Node node = isolation.requireNode(actor, nodeId);
-        requireVisible(levelIn(actor, node.getDepartment()), node);
+        requireVisible(levelIn(actor, node.getDepartment()), actor, node);
         return new NodeDetailResponse(mapper.toResponse(actor, node), breadcrumb(node));
     }
 
@@ -153,7 +175,13 @@ public class ExplorationService {
                 .orElse(NO_ACCESS);
     }
 
-    private static void requireVisible(int level, Node node) {
+    private static void requireVisible(int level, User actor, Node node) {
+        if (isCompanyAdmin(actor)) {
+            return;
+        }
+        if (node.getContributors().contains(actor)) {
+            return;
+        }
         if (level < 0 || level > node.getMinAccessLevel()) {
             throw new ResourceNotFoundException("Élément introuvable.");
         }

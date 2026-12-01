@@ -93,6 +93,8 @@ export type NodeSearchResult = { node: DocumentNode; location: string }
 export type Favorite = NodeSearchResult & { addedAt: string }
 
 export type SharingPerson = Pick<User, "id" | "username" | "firstName" | "lastName"> & Partial<Pick<User, "email">>
+export type ContributorPermission = "VIEW" | "EDIT"
+export type SharingContributor = SharingPerson & { permission: ContributorPermission }
 export type NodeSharingInfo = {
   nodeId: string
   nodeName: string
@@ -103,7 +105,7 @@ export type NodeSharingInfo = {
   actorAccessLevel: number
   isCompanyAdmin: boolean
   canManageSharing: boolean
-  contributors: SharingPerson[]
+  contributors: SharingContributor[]
   eligibleContributors?: SharingPerson[]
 }
 export type Profile = { id: number; bio: string; profilePictureUrl: string | null }

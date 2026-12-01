@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import fr.cytech.projetj2e.dto.NodeSharingResponse;
+import fr.cytech.projetj2e.model.ContributorPermission;
 import fr.cytech.projetj2e.model.User;
 import fr.cytech.projetj2e.service.SessionIdentityService;
 import fr.cytech.projetj2e.service.SharingService;
@@ -50,7 +51,7 @@ public class SharingRestController {
         if (request.userId() == null || request.userId() <= 0) {
             throw new IllegalArgumentException("Sélectionnez un contributeur.");
         }
-        sharing.addContributor(actor, nodeId, request.userId());
+        sharing.addContributor(actor, nodeId, request.userId(), request.permission());
         return sharing.getInfo(actor, nodeId);
     }
 
@@ -63,5 +64,5 @@ public class SharingRestController {
     }
 
     public record ThresholdRequest(Integer minAccessLevel) {}
-    public record ContributorRequest(Long userId) {}
+    public record ContributorRequest(Long userId, ContributorPermission permission) {}
 }

@@ -15,6 +15,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import fr.cytech.projetj2e.model.AccountStatus;
 import fr.cytech.projetj2e.model.Company;
+import fr.cytech.projetj2e.model.ContributorPermission;
 import fr.cytech.projetj2e.model.Department;
 import fr.cytech.projetj2e.model.File;
 import fr.cytech.projetj2e.model.User;
@@ -160,8 +161,8 @@ public class DemoDataSeeder {
         Long rules = upload(camille, rhRoot, "reglement-interieur.txt");
         sharing.setThreshold(camille, rules, 1);
 
-        // Hugo (niveau 1 = seuil) devient contributeur : il peut modifier le budget, pas le supprimer.
-        sharing.addContributor(camille, forecast, hugo.getId());
+        // Hugo reçoit une permission documentaire EDIT : il peut modifier le budget, pas le supprimer.
+        sharing.addContributor(camille, forecast, hugo.getId(), ContributorPermission.EDIT);
         fileManagement.saveText(hugo, forecast, contentOf("budget-previsionnel.csv"), currentVersion(forecast));
         fileManagement.saveText(lea, assumptions, contentOf("hypotheses.md"), currentVersion(assumptions));
 

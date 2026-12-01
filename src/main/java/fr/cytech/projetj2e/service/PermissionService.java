@@ -6,6 +6,7 @@ import fr.cytech.projetj2e.exception.ForbiddenException;
 import fr.cytech.projetj2e.model.Node;
 import fr.cytech.projetj2e.model.User;
 import fr.cytech.projetj2e.model.UserRole;
+import fr.cytech.projetj2e.model.ContributorPermission;
 import fr.cytech.projetj2e.repository.MembershipRepository;
 
 @Service
@@ -51,9 +52,12 @@ public class PermissionService {
         boolean contributor = node.getContributors().stream()
                 .filter(user -> user.getId() != null)
                 .anyMatch(user -> user.getId().equals(actor.getId()));
+        boolean directView = contributor;
+        boolean directEdit = contributor
+                && node.getContributorPermission(actor) == ContributorPermission.EDIT;
 
-        boolean view = levelReached;
-        boolean modify = levelReached && (level < threshold || owner || contributor);
+        boolean view = levelReached || directView;
+        boolean modify = directEdit || (levelReached && (level < threshold || owner));
         boolean delete = levelReached && (owner || level < threshold);
         boolean manage = levelReached && (owner || level < threshold);
         boolean createChild = modify;

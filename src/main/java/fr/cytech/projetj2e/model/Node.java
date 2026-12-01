@@ -1,7 +1,9 @@
 package fr.cytech.projetj2e.model;
 
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
@@ -20,6 +22,11 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.MapKeyJoinColumn;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import jakarta.validation.constraints.Min;
@@ -91,6 +98,13 @@ public abstract class Node {
         inverseJoinColumns = @JoinColumn(name = "user_id")
     )
     private Set<User> contributors = new HashSet<>();
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "node_contributor_permissions", joinColumns = @JoinColumn(name = "node_id"))
+    @MapKeyJoinColumn(name = "user_id")
+    @Column(name = "permission", nullable = false)
+    @Enumerated(EnumType.STRING)
+    private Map<User, ContributorPermission> contributorPermissions = new HashMap<>();
 
     protected Node() {
         // Constructeur requis par JPA.
@@ -198,12 +212,27 @@ public abstract class Node {
         return contributors;
     }
 
-    public void addContributor(User user) {
+    public void addContributor(User user, ContributorPermission permission) {
         contributors.add(user);
+        contributorPermissions.put(user, Objects.requireNonNull(permission));
+    }
+
+    public void addContributor(User user) {
+        addContributor(user, ContributorPermission.EDIT);
     }
 
     public void removeContributor(User user) {
         contributors.remove(user);
+        contributorPermissions.remove(user);
+    }
+
+    public ContributorPermission getContributorPermission(User user) {
+        return contributorPermissions.getOrDefault(user, ContributorPermission.EDIT);
+    }
+
+    public boolean hasContributorPermission(User user, ContributorPermission permission) {
+        return contributors.contains(user)
+                && getContributorPermission(user) == permission;
     }
 
     /**

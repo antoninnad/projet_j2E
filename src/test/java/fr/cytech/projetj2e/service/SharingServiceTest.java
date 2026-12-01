@@ -20,6 +20,7 @@ import fr.cytech.projetj2e.model.Membership;
 import fr.cytech.projetj2e.model.Node;
 import fr.cytech.projetj2e.model.User;
 import fr.cytech.projetj2e.model.UserRole;
+import fr.cytech.projetj2e.model.ContributorPermission;
 import fr.cytech.projetj2e.repository.MembershipRepository;
 import fr.cytech.projetj2e.repository.NodeRepository;
 import fr.cytech.projetj2e.repository.UserRepository;
@@ -54,8 +55,8 @@ class SharingServiceTest {
 
         sharing.setThreshold(admin, 20L, 2);
         verify(node).setMinAccessLevel(2);
-        sharing.addContributor(admin, 20L, 11L);
-        verify(node).addContributor(contributor);
+        sharing.addContributor(admin, 20L, 11L, ContributorPermission.EDIT);
+        verify(node).addContributor(contributor, ContributorPermission.EDIT);
     }
 
     @Test
@@ -86,7 +87,8 @@ class SharingServiceTest {
         SharingService sharing = new SharingService(nodes, users, memberships, isolation, permissions, org.mockito.Mockito.mock(ActivityRecorder.class));
 
         assertThrows(ForbiddenException.class, () -> sharing.setThreshold(owner, 20L, 1));
-        assertThrows(ForbiddenException.class, () -> sharing.addContributor(owner, 20L, 11L));
+        sharing.addContributor(owner, 20L, 11L, ContributorPermission.VIEW);
+        verify(node).addContributor(candidate, ContributorPermission.VIEW);
     }
 
     private static Company company(Long id) {

@@ -939,7 +939,7 @@ paths:
   /nodes/{nodeId}/contributors:
     post:
       tags: [Documents]
-      summary: Ajouter un contributeur actif qui atteint le seuil du document
+      summary: Ajouter un contributeur actif avec une permission vue ou édition
       operationId: addNodeContributor
       parameters:
         - $ref: '#/components/parameters/NodeId'
@@ -949,9 +949,10 @@ paths:
           application/json:
             schema:
               type: object
-              required: [userId]
+              required: [userId, permission]
               properties:
                 userId: {type: integer, format: int64, minimum: 1}
+                permission: {type: string, enum: [VIEW, EDIT]}
       responses:
         '200':
           $ref: '#/components/responses/NodeSharing'
@@ -1740,6 +1741,13 @@ components:
         username: {type: string}
         firstName: {type: string}
         lastName: {type: string}
+    SharingContributor:
+      allOf:
+        - $ref: '#/components/schemas/SharingPerson'
+        - type: object
+          required: [permission]
+          properties:
+            permission: {type: string, enum: [VIEW, EDIT]}
     NodeSharing:
       type: object
       required: [nodeId, nodeName, departmentName, owner, minAccessLevel, parentMinAccessLevel, actorAccessLevel, isCompanyAdmin, canManageSharing, contributors, eligibleContributors]
@@ -1755,7 +1763,7 @@ components:
         canManageSharing: {type: boolean}
         contributors:
           type: array
-          items: {$ref: '#/components/schemas/SharingPerson'}
+          items: {$ref: '#/components/schemas/SharingContributor'}
         eligibleContributors:
           type: array
           items: {$ref: '#/components/schemas/SharingPerson'}

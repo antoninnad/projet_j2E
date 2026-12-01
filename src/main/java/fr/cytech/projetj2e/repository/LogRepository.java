@@ -33,6 +33,7 @@ public interface LogRepository extends JpaRepository<Log, Long> {
                           where m.user = :user
                             and m.department.id = coalesce(n.department.id, l.departmentId)
                             and m.accessLevel <= coalesce(n.minAccessLevel, l.minAccessLevel))
+              or :user member of n.contributors
             order by l.occurredAt desc, l.id desc
             """,
             countQuery = """
@@ -42,6 +43,7 @@ public interface LogRepository extends JpaRepository<Log, Long> {
                           where m.user = :user
                             and m.department.id = coalesce(n.department.id, l.departmentId)
                             and m.accessLevel <= coalesce(n.minAccessLevel, l.minAccessLevel))
+              or :user member of n.contributors
             """)
     Page<Log> findVisibleTo(@Param("companyId") Long companyId, @Param("user") User user, Pageable pageable);
 

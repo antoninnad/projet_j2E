@@ -89,7 +89,12 @@ Convention inversée : **0 est réservé uniquement à l'administrateur de l'ent
 | Membre avec `L < M` | Oui | Oui | Oui | Oui |
 | Administrateur de cette entreprise | Oui | Oui | Oui | Oui |
 
-Un panneau de partage présente le propriétaire, le seuil et les contributeurs. Ajouter un contributeur ne contourne pas le seuil d’accès. Un membre ne peut définir un seuil supérieur à son propre niveau ; l’administrateur peut le faire.
+Un panneau de partage présente le propriétaire, le seuil et les contributeurs. Chaque contributeur possède une permission individuelle :
+
+- `VIEW` : consultation et téléchargement du nœud malgré un niveau départemental inférieur.
+- `EDIT` : consultation, téléchargement et modification malgré un niveau départemental inférieur.
+
+Ajouter ou retirer une permission documentaire ne modifie jamais le niveau d'accès `L` du membre. Le propriétaire conserve les droits de suppression et de gestion du partage. Un membre ne peut définir un seuil inférieur à son propre niveau ; l’administrateur peut le faire.
 
 Le seuil d’un enfant est au moins celui du parent. Un changement de seuil ou un déplacement qui rendrait l’arbre incohérent est refusé avec une explication. Un déplacement vérifie les droits sur l’élément et sur le dossier cible, interdit les cycles et reste dans la même entreprise. La suppression d’un dossier exige les droits sur tout le sous-arbre.
 
@@ -212,7 +217,7 @@ T39 améliore les chargements et la reprise après erreur dans Documents et Chat
 
 T43 automatise quatre parcours Playwright sur Spring Boot et H2 avec les données de T46. La suite vérifie l'import et les favoris après rechargement, le conflit HTTP 409 avec conservation du brouillon, les échanges entre deux comptes et le rattrapage WebSocket, puis le tactile et le focus à 320 et 390 px. Le test mobile couvre la correction du retour de focus après fermeture du menu. La CI frontend lance la suite après le build et conserve les traces et captures en cas d'échec.
 
-Le partage des fichiers et des sous-dossiers (T28) est branché sur le dashboard. Le propriétaire au seuil, un membre au-dessus du seuil ou l'administrateur de l'entreprise peuvent accéder aux actions sur le seuil et les contributeurs. L'ajout propose les collègues actifs du département qui atteignent le seuil actuel de l'élément. Un parcours Playwright vérifie les boutons et les mises à jour sous trois comptes.
+Le partage des fichiers et des sous-dossiers (T28) est branché sur le dashboard. Le propriétaire au seuil, un membre au-dessus du seuil ou l'administrateur de l'entreprise peuvent accéder aux actions sur le seuil et les contributeurs. L'ajout propose les collègues actifs du département avec une permission `VIEW` ou `EDIT`, indépendante du niveau `L`. Un parcours Playwright vérifie les boutons et les mises à jour sous trois comptes.
 
 T30 et T17 sont reliés de bout en bout aux routes réelles : `UserAdministrationRestController` expose également `POST /api/users/{id}/approve`, `POST /api/users/{id}/decline` et `PATCH /api/users/{id}` (désactivation/réactivation par l'administrateur sans auto-désactivation, et édition prénom/nom réservée au propriétaire).
 
@@ -238,7 +243,7 @@ T14 reste à vérifier : l'approbation/refus MVC, la désactivation et l'isolati
 
 ### Avancement des départements, permissions et partage
 
-T15 crée les départements dans l'entreprise du compte administrateur, appelle `FolderService.createDepartmentRoot`, empêche les doublons et limite les adhésions aux membres de la même entreprise. T16 centralise la matrice dans `PermissionService` : lecture, modification, suppression, gestion du partage et création sont calculées à partir du niveau `L`, du seuil `M`, du propriétaire et des contributeurs. T27 applique ces règles au seuil et aux contributeurs ; il refuse un seuil supérieur au niveau d'un membre et un contributeur sous le seuil. Les tests ciblés `DepartmentServiceTest`, `PermissionServiceTest` et `SharingServiceTest` passent.
+T15 crée les départements dans l'entreprise du compte administrateur, appelle `FolderService.createDepartmentRoot`, empêche les doublons et limite les adhésions aux membres de la même entreprise. T16 centralise la matrice dans `PermissionService` : lecture, modification, suppression, gestion du partage et création sont calculées à partir du niveau `L`, du seuil `M`, du propriétaire et des permissions individuelles `VIEW`/`EDIT` des contributeurs. T27 applique ces règles au seuil et aux contributeurs ; la permission individuelle permet de consulter ou modifier un nœud sous son seuil sans changer `L`. Les tests ciblés `DepartmentServiceTest`, `PermissionServiceTest` et `SharingServiceTest` passent.
 
 T29 expose le profil courant, la modification du profil, le changement de mot de passe et l'annuaire limité à l'entreprise. La recherche est filtrée côté serveur sur les comptes actifs. Il reste à remplacer la réponse annuaire de démonstration par une pagination commune stable dans tous les clients et à ajouter les tests HTTP bout en bout du profil.
 
@@ -256,7 +261,7 @@ Le panneau d’administration d’entreprise utilise maintenant les contrats ré
 
 ### Avancement du modèle documents
 
-T05 est terminé : `Node` (stratégie JOINED) porte l’entreprise, le département, le seuil M, le propriétaire, les contributeurs en `@ManyToMany` et un champ `@Version` pour le verrouillage optimiste ; `Folder` porte ses enfants en `@OneToMany` avec suppression du sous-arbre en cascade. Un enfant hérite de l’entreprise, du département et du seuil de son parent ; le rattachement refuse les cycles, le changement d’entreprise et un seuil inférieur à celui du dossier cible. `FolderService.createDepartmentRoot` crée la racine unique d’un département enregistré. `FolderTreeTest` (10 tests) et `FolderServiceTest` (4 tests) passent. B1 utilise ce modèle pour les départements et le partage : `DepartmentService.create` (T15) appelle `createDepartmentRoot` et `PermissionService` (T16) s’appuie sur le seuil, le propriétaire et les contributeurs.
+T05 est terminé : `Node` (stratégie JOINED) porte l’entreprise, le département, le seuil M, le propriétaire, les contributeurs en `@ManyToMany` avec une permission individuelle `VIEW`/`EDIT`, et un champ `@Version` pour le verrouillage optimiste ; `Folder` porte ses enfants en `@OneToMany` avec suppression du sous-arbre en cascade. Un enfant hérite de l’entreprise, du département et du seuil de son parent ; le rattachement refuse les cycles, le changement d’entreprise et un seuil inférieur à celui du dossier cible. `FolderService.createDepartmentRoot` crée la racine unique d’un département enregistré. `FolderTreeTest` (10 tests) et `FolderServiceTest` (4 tests) passent. B1 utilise ce modèle pour les départements et le partage : `DepartmentService.create` (T15) appelle `createDepartmentRoot` et `PermissionService` (T16) s’appuie sur le seuil, le propriétaire et les contributeurs.
 
 ### Avancement de l'isolation des ressources
 

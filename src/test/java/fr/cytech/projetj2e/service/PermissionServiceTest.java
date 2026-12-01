@@ -18,6 +18,7 @@ import fr.cytech.projetj2e.model.Membership;
 import fr.cytech.projetj2e.model.Node;
 import fr.cytech.projetj2e.model.User;
 import fr.cytech.projetj2e.model.UserRole;
+import fr.cytech.projetj2e.model.ContributorPermission;
 import fr.cytech.projetj2e.repository.MembershipRepository;
 
 class PermissionServiceTest {
@@ -57,6 +58,7 @@ class PermissionServiceTest {
 
         when(memberships.findByUserAndDepartment(contributor, department))
                 .thenReturn(Optional.of(new Membership(contributor, department, 2)));
+        when(node.getContributorPermission(contributor)).thenReturn(ContributorPermission.EDIT);
         assertTrue(permissions.permissions(contributor, node).modify());
         assertFalse(permissions.permissions(contributor, node).delete());
         assertThrows(ForbiddenException.class, () -> permissions.requireManage(contributor, node));
