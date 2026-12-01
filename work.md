@@ -77,14 +77,16 @@ Une sauvegarde vérifie que le fichier n’a pas changé depuis son ouverture. E
 
 Pour un département donné, `L` représente le niveau du membre et `M` le seuil minimum du fichier ou dossier. Sans adhésion au département, l’accès est refusé, sauf pour l’administrateur de cette entreprise.
 
+Convention inversée : **0 est réservé uniquement à l'administrateur de l'entreprise** et n'est attribué à aucun membre. Les membres approuvés reçoivent un niveau **>= 1** ; plus `L` est petit, plus l'accès est élevé. Plus `L` est grand, plus l'accès est limité.
+
 | Situation | Voir / télécharger | Modifier | Supprimer | Gérer seuil et contributeurs |
 |---|---|---|---|---|
 | Compte extérieur à l’entreprise, inactif ou non connecté | Non | Non | Non | Non |
-| Membre avec `L < M`, même propriétaire ou contributeur | Non | Non | Non | Non |
+| Membre avec `L > M`, même propriétaire ou contributeur | Non | Non | Non | Non |
 | Membre simple avec `L = M` | Oui | Non | Non | Non |
 | Contributeur avec `L = M` | Oui | Oui | Non | Non |
 | Propriétaire avec `L = M` | Oui | Oui | Oui | Oui |
-| Membre avec `L > M` | Oui | Oui | Oui | Oui |
+| Membre avec `L < M` | Oui | Oui | Oui | Oui |
 | Administrateur de cette entreprise | Oui | Oui | Oui | Oui |
 
 Un panneau de partage présente le propriétaire, le seuil et les contributeurs. Ajouter un contributeur ne contourne pas le seuil d’accès. Un membre ne peut définir un seuil supérieur à son propre niveau ; l’administrateur peut le faire.

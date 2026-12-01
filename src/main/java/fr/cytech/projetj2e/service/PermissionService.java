@@ -45,7 +45,7 @@ public class PermissionService {
                 .map(membership -> membership.getAccessLevel())
                 .orElse(-1);
         int threshold = node.getMinAccessLevel();
-        boolean levelReached = level >= threshold;
+        boolean levelReached = level >= 0 && level <= threshold;
         boolean owner = actor.getId() != null
                 && actor.getId().equals(node.getOwner().getId());
         boolean contributor = node.getContributors().stream()
@@ -53,9 +53,9 @@ public class PermissionService {
                 .anyMatch(user -> user.getId().equals(actor.getId()));
 
         boolean view = levelReached;
-        boolean modify = levelReached && (level > threshold || owner || contributor);
-        boolean delete = levelReached && (owner || level > threshold);
-        boolean manage = levelReached && (owner || level > threshold);
+        boolean modify = levelReached && (level < threshold || owner || contributor);
+        boolean delete = levelReached && (owner || level < threshold);
+        boolean manage = levelReached && (owner || level < threshold);
         boolean createChild = modify;
         return new NodePermissions(view, modify, delete, manage, createChild);
     }

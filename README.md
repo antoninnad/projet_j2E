@@ -142,16 +142,18 @@ En ligne de commande : `npx @usebruno/cli run --env local -r` depuis `bruno/`.
 - **`@ManyToMany`** : `Node` ↔ `User` (`contributors`).
 
 ### Matrice des droits (`PermissionService`)
-Pour un élément de seuil minimum **`M`** dans un département où le membre possède le niveau **`L`** :
+Pour un élément de seuil maximal autorisé **`M`** dans un département où le membre possède le niveau **`L`** :
+
+Le niveau **0 est réservé à l'administrateur de l'entreprise**. Les membres approuvés reçoivent uniquement un niveau entier **>= 1**. Plus le niveau est petit, plus l'utilisateur est privilégié : `L < M` voit davantage que `L = M`, et `L > M` n'a pas accès.
 
 | Situation | Voir / télécharger | Modifier | Supprimer | Gérer seuil & contributeurs |
 |---|:---:|:---:|:---:|:---:|
 | Compte externe, inactif, non connecté ou sans adhésion | Non | Non | Non | Non |
-| Membre avec `L < M` (même propriétaire ou contributeur) | Non (`404`) | Non | Non | Non |
+| Membre avec `L > M` (même propriétaire ou contributeur) | Non (`404`) | Non | Non | Non |
 | Membre simple avec `L = M` | Oui | Non | Non | Non |
 | Contributeur explicite avec `L = M` | Oui | Oui | Non | Non |
 | Propriétaire avec `L = M` | Oui | Oui | Oui | Oui |
-| Membre avec `L > M` | Oui | Oui | Oui | Oui |
+| Membre avec `L < M` | Oui | Oui | Oui | Oui |
 | Administrateur de l'entreprise (`COMPANY_ADMIN`) | Oui | Oui | Oui | Oui |
 
 Un enfant ne peut jamais avoir un seuil `M` inférieur à celui de son dossier parent, et un déplacement créant un cycle ou violant les seuils est refusé.

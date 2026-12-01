@@ -14,21 +14,21 @@ describe("SharingPanel (T28)", () => {
 
     expect(await screen.findByText(/Alice Martin/i)).toBeInTheDocument()
     expect(screen.getByText("Seuil actuel M = 1")).toBeInTheDocument()
-    expect(screen.getByText(/Seuil parent ≥ 1/i)).toBeInTheDocument()
+    expect(screen.getByText(/Seuil parent ≤ 1/i)).toBeInTheDocument()
     expect(screen.getByText(/ne contourne jamais le seuil minimum M/i)).toBeInTheDocument()
 
-    // Tentative de baisser M sous le seuil du parent (0 < 1) -> refus explicite
+    // Tentative de dépasser le seuil du parent (2 > 1) -> refus explicite
     const thresholdInput = screen.getByLabelText("Seuil minimum (M)")
-    fireEvent.change(thresholdInput, { target: { value: "0" } })
-    await user.click(screen.getByRole("button", { name: "Appliquer le seuil" }))
-
-    expect(await screen.findByRole("alert")).toHaveTextContent(/inférieur à celui de son dossier parent/i)
-
-    // Hausse valide du seuil M -> 2
     fireEvent.change(thresholdInput, { target: { value: "2" } })
     await user.click(screen.getByRole("button", { name: "Appliquer le seuil" }))
 
-    expect(await screen.findByText("Seuil actuel M = 2")).toBeInTheDocument()
+    expect(await screen.findByRole("alert")).toHaveTextContent(/ne peut pas dépasser celui de son dossier parent/i)
+
+    // Restriction valide du seuil M -> 0
+    fireEvent.change(thresholdInput, { target: { value: "0" } })
+    await user.click(screen.getByRole("button", { name: "Appliquer le seuil" }))
+
+    expect(await screen.findByText("Seuil actuel M = 0")).toBeInTheDocument()
   })
 
   it("permet d'ajouter puis retirer un contributeur sur un document", async () => {

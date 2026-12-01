@@ -18,7 +18,8 @@ import lombok.Setter;
 /**
  * Adhésion d'un utilisateur à un département, avec son niveau d'accès.
  * Réalise la relation N-N User ↔ Department (avec attribut).
- * Le niveau L est comparé au seuil M (minAccessLevel) des nœuds du département.
+ * Niveau L : 0 est réservé à l'administrateur de l'entreprise ;
+ * les membres commencent à 1, avec un niveau plus faible autorisant moins d'accès.
  */
 @Entity
 @Table(name = "memberships",
@@ -39,7 +40,7 @@ public class Membership {
     private Department department;
 
     @Column(nullable = false)
-    @Min(0)
+    @Min(1)
     private int accessLevel;
 
     public Membership(User user, Department department, int accessLevel) {

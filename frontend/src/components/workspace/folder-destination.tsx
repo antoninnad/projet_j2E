@@ -29,7 +29,7 @@ export function FolderDestination({
   const folder = location.path.at(-1)
   const available = folder?.permissions.createChild
     && folder.id !== source.parentId
-    && folder.minAccessLevel <= source.minAccessLevel
+    && folder.minAccessLevel >= source.minAccessLevel
 
   useEffect(() => {
     const controller = new AbortController()

@@ -541,9 +541,9 @@ export function createPreviewApi() {
           return error(409, "CONFLICT", "Seul un compte actif peut être affecté à un département.")
         }
         const accessLevel = Number(payload.accessLevel)
-        if (!Number.isInteger(accessLevel) || accessLevel < 0) {
-          return error(422, "VALIDATION_FAILED", "Le niveau d'accès doit être un entier positif ou nul.", {
-            accessLevel: "Indiquez un entier supérieur ou égal à 0.",
+        if (!Number.isInteger(accessLevel) || accessLevel < 1) {
+          return error(422, "VALIDATION_FAILED", "Le niveau d'accès doit être un entier supérieur ou égal à 1.", {
+            accessLevel: "Indiquez un entier supérieur ou égal à 1.",
           })
         }
         const deptMap = memberships.get(departmentId) ?? new Map<number, number>()
@@ -750,18 +750,18 @@ export function createPreviewApi() {
         if (!Number.isInteger(minAccessLevel) || minAccessLevel < 0) {
           return error(422, "VALIDATION_FAILED", "Le seuil d'accès doit être un entier positif ou nul.")
         }
-        if (minAccessLevel < current.parentMinAccessLevel) {
+        if (minAccessLevel > current.parentMinAccessLevel) {
           return error(
             422,
             "VALIDATION_FAILED",
-            `Le seuil d'un élément ne peut pas être inférieur à celui de son dossier parent (seuil parent : ${current.parentMinAccessLevel}).`,
+            `Le seuil d'un élément ne peut pas dépasser celui de son dossier parent (seuil parent : ${current.parentMinAccessLevel}).`,
           )
         }
-        if (!current.isCompanyAdmin && minAccessLevel > current.actorAccessLevel) {
+        if (!current.isCompanyAdmin && minAccessLevel < current.actorAccessLevel) {
           return error(
             403,
             "FORBIDDEN",
-            `Vous ne pouvez pas définir un seuil supérieur à votre propre niveau d'accès (${current.actorAccessLevel}).`,
+            `Vous ne pouvez pas définir un seuil inférieur à votre propre niveau d'accès (${current.actorAccessLevel}).`,
           )
         }
         const updated: NodeSharingInfo = { ...current, minAccessLevel }

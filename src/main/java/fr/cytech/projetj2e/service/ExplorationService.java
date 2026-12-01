@@ -33,7 +33,7 @@ import fr.cytech.projetj2e.repository.NodeRepository;
  * et données du dashboard Thymeleaf.
  *
  * Règle de visibilité (celle de PermissionService) : un élément est visible si le niveau L du compte
- * dans le département de l'élément atteint son seuil M ; l'administrateur d'entreprise voit tout.
+ * dans le département de l'élément ne dépasse pas son seuil M ; l'administrateur d'entreprise voit tout.
  * Un élément invisible est traité comme inexistant (404), comme une ressource d'une autre entreprise.
  */
 @Service
@@ -44,7 +44,7 @@ public class ExplorationService {
     public static final int MAX_PAGE_SIZE = 100;
 
     /** Niveau donné à l'administrateur d'entreprise : aucun seuil ne lui est opposé. */
-    private static final int ADMIN_LEVEL = Integer.MAX_VALUE;
+    private static final int ADMIN_LEVEL = 0;
     private static final int NO_ACCESS = -1;
 
     private final CompanyIsolationService isolation;
@@ -87,7 +87,7 @@ public class ExplorationService {
                     continue;
                 }
                 folderRepository.findByDepartmentAndParentIsNull(department)
-                        .filter(root -> membership.getAccessLevel() >= root.getMinAccessLevel())
+                        .filter(root -> membership.getAccessLevel() <= root.getMinAccessLevel())
                         .ifPresent(roots::add);
             }
         }
@@ -154,7 +154,7 @@ public class ExplorationService {
     }
 
     private static void requireVisible(int level, Node node) {
-        if (level < node.getMinAccessLevel()) {
+        if (level < 0 || level > node.getMinAccessLevel()) {
             throw new ResourceNotFoundException("Élément introuvable.");
         }
     }

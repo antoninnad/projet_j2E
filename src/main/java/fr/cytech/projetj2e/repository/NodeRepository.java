@@ -58,7 +58,7 @@ public interface NodeRepository extends JpaRepository<Node, Long> {
               and (:departmentId is null or n.department.id = :departmentId)
               and (:admin = true or exists (select m.id from Membership m
                                              where m.user = :user and m.department = n.department
-                                               and m.accessLevel >= n.minAccessLevel))
+                                               and m.accessLevel <= n.minAccessLevel))
             order by case when lower(n.name) = :exact then 0 when lower(n.name) like :prefix escape '\\' then 1 else 2 end,
                      case when type(n) = Folder then 0 else 1 end, lower(n.name), n.id
             """,
@@ -70,7 +70,7 @@ public interface NodeRepository extends JpaRepository<Node, Long> {
               and (:departmentId is null or n.department.id = :departmentId)
               and (:admin = true or exists (select m.id from Membership m
                                              where m.user = :user and m.department = n.department
-                                               and m.accessLevel >= n.minAccessLevel))
+                                               and m.accessLevel <= n.minAccessLevel))
             """)
     Page<Node> searchVisible(@Param("companyId") Long companyId, @Param("user") User user, @Param("admin") boolean admin,
                              @Param("pattern") String pattern, @Param("exact") String exact, @Param("prefix") String prefix,

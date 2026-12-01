@@ -72,8 +72,8 @@ public class DepartmentService {
         if (member == null || !Node.sameCompany(actor.getCompany(), member.getCompany())) {
             throw new ResourceNotFoundException("Utilisateur introuvable.");
         }
-        if (accessLevel < 0) {
-            throw new IllegalArgumentException("Le niveau d'accès ne peut pas être négatif.");
+        if (accessLevel < 1) {
+            throw new IllegalArgumentException("Le niveau 0 est réservé à l'administrateur de l'entreprise.");
         }
         Department department = requireDepartment(actor, departmentId);
         Membership membership = memberships.findByUserAndDepartment(member, department)

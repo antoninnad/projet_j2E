@@ -806,7 +806,7 @@ paths:
       tags: [Documents]
       summary: Supprimer un fichier
       description: |
-        Exige le droit de suppression (propriétaire ou niveau supérieur au seuil). Le contenu est effacé
+        Exige le droit de suppression (propriétaire ou niveau inférieur au seuil). Le contenu est effacé
         du stockage après validation. Pour déplacer un fichier, utiliser POST /nodes/{nodeId}/move.
       operationId: deleteFile
       parameters:
@@ -853,7 +853,7 @@ paths:
       tags: [Documents]
       summary: Lister les enfants visibles d'un dossier
       description: |
-        Seuls les éléments dont le seuil minAccessLevel ne dépasse pas le niveau du compte
+        Seuls les éléments dont le niveau du compte ne dépasse pas le seuil minAccessLevel
         dans le département sont renvoyés et comptés dans la pagination.
         Tri : dossiers d'abord, puis par nom.
       operationId: listFolderChildren

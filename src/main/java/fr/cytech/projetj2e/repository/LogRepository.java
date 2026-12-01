@@ -22,7 +22,7 @@ public interface LogRepository extends JpaRepository<Log, Long> {
 
     /**
      * Activité des éléments que le membre peut voir aujourd'hui : son niveau dans le département de l'élément
-     * atteint le seuil de l'élément. Pour un élément encore présent, son département et son seuil actuels ;
+     * ne dépasse pas le seuil de l'élément. Pour un élément encore présent, son département et son seuil actuels ;
      * pour un élément supprimé, ceux recopiés au moment de l'action. Les entrées sans élément
      * (départements, comptes) sont réservées à l'administrateur.
      */
@@ -32,7 +32,7 @@ public interface LogRepository extends JpaRepository<Log, Long> {
               and exists (select m.id from Membership m
                           where m.user = :user
                             and m.department.id = coalesce(n.department.id, l.departmentId)
-                            and m.accessLevel >= coalesce(n.minAccessLevel, l.minAccessLevel))
+                            and m.accessLevel <= coalesce(n.minAccessLevel, l.minAccessLevel))
             order by l.occurredAt desc, l.id desc
             """,
             countQuery = """
@@ -41,7 +41,7 @@ public interface LogRepository extends JpaRepository<Log, Long> {
               and exists (select m.id from Membership m
                           where m.user = :user
                             and m.department.id = coalesce(n.department.id, l.departmentId)
-                            and m.accessLevel >= coalesce(n.minAccessLevel, l.minAccessLevel))
+                            and m.accessLevel <= coalesce(n.minAccessLevel, l.minAccessLevel))
             """)
     Page<Log> findVisibleTo(@Param("companyId") Long companyId, @Param("user") User user, Pageable pageable);
 

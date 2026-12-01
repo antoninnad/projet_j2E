@@ -79,22 +79,24 @@ class ExplorationServiceTest {
         carol = em.persist(user("carol", acme, UserRole.MEMBER));
         mallory = em.persist(user("mallory", other, UserRole.MEMBER));
         em.persist(new Membership(alice, finance, 1));
-        em.persist(new Membership(bob, finance, 0));
-        em.persist(new Membership(carol, rh, 0));
+        em.persist(new Membership(bob, finance, 3));
+        em.persist(new Membership(carol, rh, 3));
         em.persist(new Membership(mallory, ventes, 5));
 
         financeRoot = em.persist(Folder.createRoot(admin, finance));
-        em.persist(Folder.createRoot(admin, rh));
+        Folder rhRoot = em.persist(Folder.createRoot(admin, rh));
+        rhRoot.setMinAccessLevel(3);
         em.persist(Folder.createRoot(mallory, ventes));
+        financeRoot.setMinAccessLevel(3);
 
         em.persist(new Folder(admin, "Archives", financeRoot));
         budget = new Folder(admin, "Budget", financeRoot);
         budget.setMinAccessLevel(1);
         em.persist(budget);
         plan = em.persist(file(alice, "plan.xlsx", budget, 1));
-        em.persist(file(admin, "z.txt", financeRoot, 0));
-        em.persist(file(admin, "a.txt", financeRoot, 0));
-        secret = em.persist(file(admin, "secret.pdf", financeRoot, 2));
+        em.persist(file(admin, "z.txt", financeRoot, 3));
+        em.persist(file(admin, "a.txt", financeRoot, 3));
+        secret = em.persist(file(admin, "secret.pdf", financeRoot, 1));
         em.flush();
     }
 

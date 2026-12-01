@@ -73,7 +73,7 @@ class FileContentServiceTest {
         bob = em.persist(user("bob", acme, UserRole.MEMBER));
         mallory = em.persist(user("mallory", other, UserRole.COMPANY_ADMIN));
         em.persist(new Membership(alice, finance, 1));
-        em.persist(new Membership(bob, finance, 0));
+        em.persist(new Membership(bob, finance, 3));
 
         Folder financeRoot = em.persist(Folder.createRoot(admin, finance));
         budget = new Folder(admin, "Budget", financeRoot);

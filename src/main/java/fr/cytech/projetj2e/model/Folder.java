@@ -37,7 +37,7 @@ public class Folder extends Node {
         parent.addChild(this);
     }
 
-    /** Dossier racine d'un département, nommé comme lui, accessible dès le niveau 0. */
+    /** Dossier racine d'un département, nommé comme lui ; son seuil est fixé selon les membres autorisés. */
     public static Folder createRoot(User owner, Department department) {
         Objects.requireNonNull(department, "Le département est obligatoire.");
         return new Folder(owner, department.getName(), department);
@@ -60,10 +60,10 @@ public class Folder extends Node {
         if (child == this || (child instanceof Folder folder && folder.isAncestorOf(this))) {
             throw new IllegalArgumentException("Un dossier ne peut pas être déplacé dans lui-même ou dans un de ses sous-dossiers.");
         }
-        if (child.getMinAccessLevel() < getMinAccessLevel()) {
+        if (child.getMinAccessLevel() > getMinAccessLevel()) {
             throw new IllegalArgumentException(
                 "Le seuil de l'élément (" + child.getMinAccessLevel()
-                    + ") est inférieur à celui du dossier cible (" + getMinAccessLevel() + ").");
+                    + ") dépasse celui du dossier cible (" + getMinAccessLevel() + ").");
         }
         Folder previous = child.getParent();
         if (previous == this) {
@@ -102,14 +102,14 @@ public class Folder extends Node {
         }
     }
 
-    /** Refuse aussi un seuil qui dépasserait celui d'un enfant (l'arbre deviendrait incohérent). */
+    /** Refuse aussi un seuil qui rendrait le dossier plus restrictif que ses enfants. */
     @Override
     public void setMinAccessLevel(int minAccessLevel) {
         for (Node child : children) {
-            if (child.getMinAccessLevel() < minAccessLevel) {
+            if (child.getMinAccessLevel() > minAccessLevel) {
                 throw new IllegalArgumentException(
-                    "Le seuil (" + minAccessLevel + ") dépasse celui de l'élément « " + child.getName()
-                        + " » (" + child.getMinAccessLevel() + ") ; relevez d'abord le seuil de ses enfants.");
+                    "Le seuil (" + minAccessLevel + ") est inférieur à celui de l'élément « " + child.getName()
+                        + " » (" + child.getMinAccessLevel() + ") ; augmentez d'abord le seuil du dossier.");
             }
         }
         super.setMinAccessLevel(minAccessLevel);

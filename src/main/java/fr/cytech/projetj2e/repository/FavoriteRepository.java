@@ -39,7 +39,7 @@ public interface FavoriteRepository extends JpaRepository<Favorite, Long> {
             where f.user = :user and n.company.id = :companyId
               and (:admin = true or exists (select m.id from Membership m
                                              where m.user = :user and m.department = n.department
-                                               and m.accessLevel >= n.minAccessLevel))
+                                               and m.accessLevel <= n.minAccessLevel))
             order by f.createdAt desc, f.id desc
             """,
             countQuery = """
@@ -47,7 +47,7 @@ public interface FavoriteRepository extends JpaRepository<Favorite, Long> {
             where f.user = :user and n.company.id = :companyId
               and (:admin = true or exists (select m.id from Membership m
                                              where m.user = :user and m.department = n.department
-                                               and m.accessLevel >= n.minAccessLevel))
+                                               and m.accessLevel <= n.minAccessLevel))
             """)
     Page<Favorite> findVisible(@Param("user") User user, @Param("companyId") Long companyId,
                                @Param("admin") boolean admin, Pageable pageable);

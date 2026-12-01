@@ -124,22 +124,25 @@ public class DemoDataSeeder {
         Department finance = departments.create(camille, "Finance");
         Department communication = departments.create(camille, "Communication");
         Department rh = departments.create(camille, "Ressources humaines");
-        departments.setMember(camille, finance.getId(), lea, 2);
-        departments.setMember(camille, finance.getId(), hugo, 1);
-        departments.setMember(camille, finance.getId(), ines, 0);
+        departments.setMember(camille, finance.getId(), lea, 1);
+        departments.setMember(camille, finance.getId(), hugo, 2);
+        departments.setMember(camille, finance.getId(), ines, 3);
         departments.setMember(camille, communication.getId(), lea, 1);
-        departments.setMember(camille, communication.getId(), ines, 0);
+        departments.setMember(camille, communication.getId(), ines, 3);
         departments.setMember(camille, rh.getId(), lea, 1);
 
         Long financeRoot = root(finance);
         Long communicationRoot = root(communication);
         Long rhRoot = root(rh);
+        sharing.setThreshold(camille, financeRoot, 3);
+        sharing.setThreshold(camille, communicationRoot, 3);
+        sharing.setThreshold(camille, rhRoot, 3);
 
         // Finance : seuils 0, 1 et 2 pour montrer ce que chacun voit.
         Long budget = folders.createFolder(camille, financeRoot, "Budget 2026").id();
-        sharing.setThreshold(camille, budget, 1);
+        sharing.setThreshold(camille, budget, 2);
         Long confidential = folders.createFolder(camille, financeRoot, "Confidentiel").id();
-        sharing.setThreshold(camille, confidential, 2);
+        sharing.setThreshold(camille, confidential, 1);
         Long invoices = folders.createFolder(camille, financeRoot, "Factures").id();
         Long readme = upload(camille, financeRoot, "lisez-moi.txt");
         Long forecast = upload(camille, budget, "budget-previsionnel.csv");
@@ -188,8 +191,9 @@ public class DemoDataSeeder {
 
         Department operations = departments.create(nadia, "Exploitation");
         departments.setMember(nadia, operations.getId(), paul, 1);
-        departments.setMember(nadia, operations.getId(), sarah, 0);
+        departments.setMember(nadia, operations.getId(), sarah, 3);
         Long root = root(operations);
+        sharing.setThreshold(nadia, root, 3);
         upload(nadia, root, "planning-livraisons.csv");
         Long procedures = folders.createFolder(nadia, root, "Procédures").id();
         sharing.setThreshold(nadia, procedures, 1);

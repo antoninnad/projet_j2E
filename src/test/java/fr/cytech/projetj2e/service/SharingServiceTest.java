@@ -47,7 +47,7 @@ class SharingServiceTest {
         when(isolation.requireNode(admin, 20L)).thenReturn(node);
         when(users.findByIdAndCompany(11L, company)).thenReturn(Optional.of(contributor));
         when(memberships.findByUserAndDepartment(contributor, department))
-                .thenReturn(Optional.of(new Membership(contributor, department, 3)));
+                .thenReturn(Optional.of(new Membership(contributor, department, 1)));
         when(nodes.save(node)).thenReturn(node);
 
         SharingService sharing = new SharingService(nodes, users, memberships, isolation, permissions, org.mockito.Mockito.mock(ActivityRecorder.class));
@@ -81,11 +81,11 @@ class SharingServiceTest {
                 .thenReturn(Optional.of(new Membership(owner, department, 2)));
         when(users.findByIdAndCompany(11L, company)).thenReturn(Optional.of(candidate));
         when(memberships.findByUserAndDepartment(candidate, department))
-                .thenReturn(Optional.of(new Membership(candidate, department, 1)));
+                .thenReturn(Optional.of(new Membership(candidate, department, 3)));
 
         SharingService sharing = new SharingService(nodes, users, memberships, isolation, permissions, org.mockito.Mockito.mock(ActivityRecorder.class));
 
-        assertThrows(ForbiddenException.class, () -> sharing.setThreshold(owner, 20L, 3));
+        assertThrows(ForbiddenException.class, () -> sharing.setThreshold(owner, 20L, 1));
         assertThrows(ForbiddenException.class, () -> sharing.addContributor(owner, 20L, 11L));
     }
 

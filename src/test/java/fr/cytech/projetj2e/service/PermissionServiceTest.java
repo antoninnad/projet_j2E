@@ -42,7 +42,7 @@ class PermissionServiceTest {
         PermissionService permissions = new PermissionService(memberships, isolation);
 
         when(memberships.findByUserAndDepartment(member, department))
-                .thenReturn(Optional.of(new Membership(member, department, 1)));
+                .thenReturn(Optional.of(new Membership(member, department, 3)));
         assertFalse(permissions.permissions(member, node).view());
 
         when(memberships.findByUserAndDepartment(member, department))
@@ -52,7 +52,7 @@ class PermissionServiceTest {
         assertFalse(permissions.permissions(member, node).manage());
 
         when(memberships.findByUserAndDepartment(member, department))
-                .thenReturn(Optional.of(new Membership(member, department, 3)));
+                .thenReturn(Optional.of(new Membership(member, department, 1)));
         assertTrue(permissions.permissions(member, node).manage());
 
         when(memberships.findByUserAndDepartment(contributor, department))

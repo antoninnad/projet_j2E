@@ -39,9 +39,9 @@ remet la base du dépôt.
 | Compte | Rôle | Finance | Communication | Ressources humaines |
 |---|---|---|---|---|
 | `camille.laurent@nova.example` | Administratrice | tout | tout | tout |
-| `lea.martin@nova.example` | Membre | niveau 2 | niveau 1 | niveau 1 |
-| `hugo.bernard@nova.example` | Membre | niveau 1 | — | — |
-| `ines.petit@nova.example` | Membre | niveau 0 | niveau 0 | — |
+| `lea.martin@nova.example` | Membre | niveau 1 | niveau 1 | niveau 1 |
+| `hugo.bernard@nova.example` | Membre | niveau 2 | — | — |
+| `ines.petit@nova.example` | Membre | niveau 3 | niveau 3 | — |
 | `tom.garcia@nova.example` | **En attente** d'approbation | — | — | — |
 
 **Horizon Logistique** (code `HORIZON`)

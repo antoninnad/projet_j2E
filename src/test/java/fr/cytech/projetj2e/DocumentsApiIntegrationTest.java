@@ -104,7 +104,7 @@ class DocumentsApiIntegrationTest {
 
         Department finance = departments.create(ada, "Finance");
         departments.setMember(ada, finance.getId(), alice, 1);
-        departments.setMember(ada, finance.getId(), bob, 0);
+        departments.setMember(ada, finance.getId(), bob, 3);
         Folder root = folderService.findDepartmentRoot(finance).orElseThrow();
         financeRootId = root.getId();
         budgetId = folders.createFolder(ada, financeRootId, "Budget").id();

@@ -73,7 +73,7 @@ public abstract class Node {
     @JoinColumn(name = "department_id", nullable = false)
     private Department department;
 
-    /** Seuil M : niveau minimum requis dans le département pour accéder au nœud. */
+    /** Seuil M : niveau maximal autorisé dans le département pour accéder au nœud. */
     @Column(nullable = false)
     @Min(0)
     private int minAccessLevel;
@@ -173,14 +173,14 @@ public abstract class Node {
     }
 
     /**
-     * Modifie le seuil d'accès. Refuse un seuil inférieur à celui du parent ;
-     * Folder refuse aussi un seuil supérieur à celui d'un de ses enfants.
+     * Modifie le seuil d'accès. L'enfant ne peut pas être moins restreint que son parent.
+     * Folder refuse aussi une restriction incompatible avec ses enfants.
      */
     public void setMinAccessLevel(int minAccessLevel) {
         requireValidLevel(minAccessLevel);
-        if (parent != null && minAccessLevel < parent.getMinAccessLevel()) {
+        if (parent != null && minAccessLevel > parent.getMinAccessLevel()) {
             throw new IllegalArgumentException(
-                "Le seuil (" + minAccessLevel + ") ne peut pas être inférieur à celui du dossier parent ("
+                "Le seuil (" + minAccessLevel + ") ne peut pas dépasser celui du dossier parent ("
                     + parent.getMinAccessLevel() + ").");
         }
         this.minAccessLevel = minAccessLevel;

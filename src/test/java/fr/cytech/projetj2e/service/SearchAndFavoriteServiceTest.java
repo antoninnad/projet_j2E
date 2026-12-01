@@ -91,7 +91,7 @@ class SearchAndFavoriteServiceTest {
         bob = em.persist(user("bob", acme, UserRole.MEMBER));
         mallory = em.persist(user("mallory", other, UserRole.COMPANY_ADMIN));
         aliceInFinance = em.persist(new Membership(alice, finance, 1));
-        em.persist(new Membership(bob, finance, 0));
+        em.persist(new Membership(bob, finance, 3));
 
         Folder financeRoot = em.persist(Folder.createRoot(ada, finance));
         Folder rhRoot = em.persist(Folder.createRoot(ada, rh));

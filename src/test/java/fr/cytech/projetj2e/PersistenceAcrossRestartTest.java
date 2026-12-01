@@ -70,7 +70,7 @@ class PersistenceAcrossRestartTest {
 
             DepartmentService departments = first.getBean(DepartmentService.class);
             Department finance = departments.create(ada, "Finance");
-            departments.setMember(ada, finance.getId(), bob, 0);
+            departments.setMember(ada, finance.getId(), bob, 3);
             rootId = first.getBean(FolderService.class).findDepartmentRoot(finance).orElseThrow().getId();
             first.getBean(FolderManagementService.class).createFolder(ada, rootId, "Archives");
             fileId = first.getBean(FileUploadService.class).upload(ada, rootId,

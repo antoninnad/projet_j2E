@@ -58,7 +58,7 @@ public class SharingService {
         var excluded = contributors.stream().map(Person::id).collect(Collectors.toSet());
         excluded.add(node.getOwner().getId());
         List<Person> eligible = rights.manage() ? memberships.findByDepartment(node.getDepartment()).stream()
-                .filter(member -> member.getAccessLevel() >= node.getMinAccessLevel())
+                .filter(member -> member.getAccessLevel() <= node.getMinAccessLevel())
                 .map(Membership::getUser)
                 .filter(user -> user.isActive() && !excluded.contains(user.getId()))
                 .map(Person::from).sorted(byUsername).toList() : List.of();
@@ -75,9 +75,9 @@ public class SharingService {
             throw new IllegalArgumentException("Le seuil ne peut pas être négatif.");
         }
         if (!isCompanyAdmin(actor)) {
-            if (threshold > accessLevel(actor, node)) {
+            if (threshold < accessLevel(actor, node)) {
                 throw new ForbiddenException(
-                        "Vous ne pouvez pas définir un seuil supérieur à votre niveau d'accès.");
+                        "Vous ne pouvez pas définir un seuil inférieur à votre niveau d'accès.");
             }
         }
         int previous = node.getMinAccessLevel();
@@ -95,7 +95,7 @@ public class SharingService {
         User contributor = users.findByIdAndCompany(requireId(contributorId), actor.getCompany())
                 .filter(User::isActive)
                 .orElseThrow(() -> new ResourceNotFoundException("Contributeur introuvable."));
-        if (accessLevel(contributor, node) < node.getMinAccessLevel()) {
+        if (accessLevel(contributor, node) > node.getMinAccessLevel()) {
             throw new ForbiddenException(
                     "Un contributeur doit atteindre le seuil d'accès du nœud.");
         }

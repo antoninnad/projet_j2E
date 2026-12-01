@@ -232,7 +232,7 @@ export function SharingPanel({
 
                   <Cluster gap="sm">
                     <Badge variant="brand">Seuil actuel M = {info.minAccessLevel}</Badge>
-                    <Badge variant="outline">Seuil parent ≥ {info.parentMinAccessLevel}</Badge>
+                    <Badge variant="outline">Seuil parent ≤ {info.parentMinAccessLevel}</Badge>
                     <Badge variant="outline">
                       {info.isCompanyAdmin
                         ? "Admin entreprise"
@@ -244,7 +244,7 @@ export function SharingPanel({
                     <Alert variant="warning">
                       <Lock aria-hidden="true" />
                       <AlertDescription>
-                        Consultation seule : seuls le propriétaire (avec L ≥ M), les membres avec
+                        Consultation seule : seuls le propriétaire (avec L ≤ M), les membres avec
                         L &gt; M ou l&apos;administrateur d&apos;entreprise peuvent modifier le
                         seuil ou les contributeurs.
                       </AlertDescription>

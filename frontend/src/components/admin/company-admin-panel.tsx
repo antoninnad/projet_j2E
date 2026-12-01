@@ -259,8 +259,8 @@ export function CompanyAdminPanel({
       setMembersError("Sélectionnez un membre actif à affecter.")
       return
     }
-    if (!Number.isInteger(parsedLevel) || parsedLevel < 0) {
-      setMembersError("Le niveau d'accès doit être un entier supérieur ou égal à 0.")
+    if (!Number.isInteger(parsedLevel) || parsedLevel < 1) {
+      setMembersError("Le niveau d'accès doit être un entier supérieur ou égal à 1.")
       return
     }
     setBusyMemberId(userId)
